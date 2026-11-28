@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SanControl Valle — La Vaca Original S.A.S</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --verde:#0E7C86;--verde-claro:#DFF1F2;--verde-med:#3AA6AF;--verde-dark:#075860;
+  --crema:#FAF8F3;--crema-borde:#EDE9DF;--texto:#1C1C1A;--texto-sec:#6B6860;
+  --blanco:#FFFFFF;--alerta:#854F0B;--alerta-bg:#FAEEDA;
+  --peligro:#A32D2D;--peligro-bg:#FCEBEB;--azul:#185FA5;--azul-bg:#E6F1FB;
+  --radio:10px;--radio-lg:14px;--sombra:0 2px 12px rgba(14,124,134,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--crema);color:var(--texto);min-height:100vh}
+
+.header{background:var(--blanco);border-bottom:1px solid var(--crema-borde);padding:0 1.2rem;display:flex;align-items:center;height:64px;gap:12px;position:sticky;top:0;z-index:100;box-shadow:var(--sombra)}
+.logo-img{width:46px;height:46px;border-radius:10px;object-fit:contain;background:var(--crema);padding:2px;flex-shrink:0}
+.empresa-bloque .nombre{font-family:'DM Serif Display',serif;font-size:14px;color:var(--texto);line-height:1.2}
+.empresa-bloque .nit{font-size:10px;color:var(--texto-sec);font-weight:600}
+.empresa-bloque .sub{font-size:10px;color:var(--texto-sec)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.fecha-hoy{font-size:11px;color:var(--texto-sec);background:var(--crema);padding:4px 9px;border-radius:20px;border:1px solid var(--crema-borde);white-space:nowrap}
+
+.nav-outer{background:var(--blanco);border-bottom:1px solid var(--crema-borde);overflow-x:auto;scrollbar-width:none}
+.nav-outer::-webkit-scrollbar{display:none}
+.nav{display:flex;padding:0 .5rem;min-width:max-content}
+.nav-btn{display:flex;align-items:center;gap:5px;padding:0 11px;height:42px;font-size:12px;font-weight:500;color:var(--texto-sec);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s}
+.nav-btn:hover{color:var(--verde);background:var(--verde-claro)}
+.nav-btn.active{color:var(--verde);border-bottom-color:var(--verde);font-weight:600}
+
+.main{max-width:980px;margin:0 auto;padding:1.25rem .75rem 4rem}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.card{background:var(--blanco);border:1px solid var(--crema-borde);border-radius:var(--radio-lg);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--sombra)}
+.card-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--texto);margin-bottom:3px}
+.card-sub{font-size:12px;color:var(--texto-sec);margin-bottom:1.25rem;line-height:1.5}
+
+/* ÁREA SELECTOR VISUAL */
+.area-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:1.25rem}
+.area-btn{padding:10px 12px;border:1.5px solid var(--crema-borde);border-radius:var(--radio);font-size:12px;font-weight:500;color:var(--texto-sec);background:var(--blanco);cursor:pointer;transition:all .2s;text-align:left;display:flex;align-items:center;gap:8px}
+.area-btn:hover{border-color:var(--verde-med);color:var(--verde);background:var(--verde-claro)}
+.area-btn.selected{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-dark);font-weight:600}
+.area-btn .area-ico{font-size:16px;flex-shrink:0}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 11px;border:1px solid var(--crema-borde);border-radius:var(--radio);background:var(--crema);color:var(--texto);transition:border .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--verde-med);background:var(--blanco)}
+.field textarea{resize:vertical;min-height:75px;line-height:1.5}
+.field .hint{font-size:10px;color:var(--texto-sec)}
+
+.check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin-bottom:1rem}
+.chk{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--crema-borde);border-radius:var(--radio);cursor:pointer;transition:all .15s;line-height:1.4}
+.chk:hover{background:var(--verde-claro);border-color:var(--verde-med)}
+.chk.checked{background:var(--verde-claro);border-color:var(--verde-med)}
+.chk input{accent-color:var(--verde);width:15px;height:15px;flex-shrink:0;margin-top:1px}
+.chk span{font-size:12px;color:var(--texto)}
+.chk.checked span{color:var(--verde-dark);font-weight:500}
+
+.section-lbl{font-size:11px;font-weight:600;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:8px;margin-top:.25rem}
+
+.tbl-wrap{overflow-x:auto;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 11px;background:var(--crema);color:var(--texto-sec);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--crema-borde)}
+td{padding:8px 11px;border-bottom:1px solid var(--crema-borde);color:var(--texto);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--crema)}
+.tbl-input{padding:5px 7px;border:1px solid var(--crema-borde);border-radius:6px;font-size:12px;background:var(--crema);font-family:'DM Sans',sans-serif;width:80px}
+.tbl-select{padding:5px 7px;border:1px solid var(--crema-borde);border-radius:6px;font-size:12px;background:var(--crema);font-family:'DM Sans',sans-serif}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-ok{background:var(--verde-claro);color:var(--verde-dark)}
+.b-warn{background:var(--alerta-bg);color:var(--alerta)}
+.b-bad{background:var(--peligro-bg);color:var(--peligro)}
+.b-info{background:var(--azul-bg);color:var(--azul)}
+.badge-freq{background:var(--azul-bg);color:var(--azul);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600}
+
+.alerta{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border-radius:var(--radio);font-size:12px;margin-bottom:1rem;line-height:1.5}
+.alerta-warn{background:var(--alerta-bg);color:#633806;border:1px solid #FAC775}
+.alerta-ok{background:var(--verde-claro);color:var(--verde-dark);border:1px solid var(--verde-med)}
+.alerta-info{background:var(--azul-bg);color:var(--azul);border:1px solid #B5D4F4}
+
+.btn-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--crema-borde)}
+.btn{font-family:'DM Sans',sans-serif;padding:8px 16px;border-radius:var(--radio);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--crema-borde);background:var(--blanco);color:var(--texto);display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--crema)}
+.btn-primary{background:var(--verde);color:#fff;border-color:var(--verde)}
+.btn-primary:hover{background:var(--verde-dark)}
+.btn-outline{border-color:var(--verde);color:var(--verde)}
+.btn-outline:hover{background:var(--verde-claro)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.kpi{background:var(--blanco);border:1px solid var(--crema-borde);border-radius:var(--radio-lg);padding:.9rem 1rem;text-align:center;box-shadow:var(--sombra)}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:26px;color:var(--verde);line-height:1}
+.kpi-lbl{font-size:10px;color:var(--texto-sec);margin-top:3px}
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.prog-card{background:var(--blanco);border:1px solid var(--crema-borde);border-radius:var(--radio-lg);padding:1.1rem;cursor:pointer;transition:all .2s;box-shadow:var(--sombra)}
+.prog-card:hover{border-color:var(--verde-med);transform:translateY(-2px);box-shadow:0 6px 20px rgba(14,124,134,0.12)}
+.prog-card.ok{border-left:3px solid var(--verde-med)}
+.prog-card.pend{border-left:3px solid #EF9F27}
+.prog-ico{font-size:22px;margin-bottom:7px}
+.prog-name{font-size:13px;font-weight:600;color:var(--texto);margin-bottom:2px}
+.prog-desc{font-size:11px;color:var(--texto-sec)}
+.prog-st{font-size:11px;font-weight:500;margin-top:7px}
+.st-ok{color:var(--verde)}.st-pend{color:var(--alerta)}
+
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:flex-end}
+.filtros .field{flex:1;min-width:130px}
+.hist-empty{text-align:center;padding:2.5rem;color:var(--texto-sec);font-size:13px}
+.consec-num{font-family:'DM Serif Display',serif;font-size:15px;color:var(--verde)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.show{display:flex}
+.modal{background:var(--blanco);border-radius:var(--radio-lg);padding:1.75rem;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--texto-sec);margin-bottom:1rem;line-height:1.6}
+.modal code{display:block;background:var(--crema);border:1px solid var(--crema-borde);border-radius:var(--radio);padding:10px 13px;font-size:10px;font-family:monospace;margin-bottom:1rem;word-break:break-all;color:var(--texto);white-space:pre-wrap}
+.config-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem}
+
+.toast{position:fixed;bottom:20px;right:16px;background:var(--verde);color:#fff;padding:11px 18px;border-radius:var(--radio-lg);font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(14,124,134,0.3);z-index:9999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;max-width:300px}
+.toast.show{opacity:1;transform:none}
+
+/* LOTE EXPLAINER */
+.lote-tip{background:var(--azul-bg);border:1px solid #B5D4F4;border-radius:var(--radio);padding:10px 13px;font-size:12px;color:var(--azul);margin-bottom:1rem;line-height:1.6}
+
+/* ══════ MÓDULO AMPLIADO: LIMPIEZA Y DESINFECCIÓN (subnav + 7 formatos POES) ══════ */
+:root{--morado:#5B3E96;--morado-bg:#EEE8F9}
+.subnav-wrap{background:var(--blanco);border-bottom:1px solid var(--crema-borde);margin:-1.25rem -.75rem 1rem;overflow-x:auto;scrollbar-width:none;position:sticky;top:64px;z-index:90}
+.subnav-wrap::-webkit-scrollbar{display:none}
+.subnav{display:flex;gap:6px;padding:9px 12px;min-width:max-content}
+@media(min-width:680px){
+  .subnav-wrap{overflow-x:visible;position:static}
+  .subnav{flex-wrap:wrap;min-width:0}
+}
+.pill{font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;padding:7px 13px;border-radius:20px;border:1px solid var(--crema-borde);background:var(--crema);color:var(--texto-sec);cursor:pointer;white-space:nowrap;transition:all .15s}
+.pill:hover{border-color:var(--verde-med);color:var(--verde)}
+.pill.active{background:var(--verde);color:#fff;border-color:var(--verde)}
+.lyd-sub{display:none}
+.lyd-sub.active{display:block;animation:fadeIn .2s ease}
+.card-code{font-size:10px;font-weight:600;color:var(--texto-sec);background:var(--crema);padding:2px 7px;border-radius:20px;letter-spacing:.03em;margin-left:6px;vertical-align:middle}
+.b-freq{background:var(--morado-bg);color:var(--morado);font-size:10px;padding:2px 8px;font-weight:700}
+.btn-sm{padding:5px 11px;font-size:11.5px}
+
+/* Inspección C/NC */
+.insp-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--crema-borde);border-radius:var(--radio);margin-bottom:6px}
+.insp-item .num{font-family:'DM Serif Display',serif;font-size:12px;color:var(--texto-sec);width:18px;flex-shrink:0}
+.insp-item .txt{flex:1;font-size:12.5px;line-height:1.4}
+.seg{display:flex;border:1px solid var(--crema-borde);border-radius:20px;overflow:hidden;flex-shrink:0}
+.seg button{border:none;background:var(--blanco);font-size:11px;font-weight:600;padding:6px 11px;cursor:pointer;color:var(--texto-sec)}
+.seg button.c-on{background:var(--verde);color:#fff}
+.seg button.nc-on{background:var(--peligro);color:#fff}
+.insp-item.is-nc{border-color:var(--peligro-bg);background:#FFFBFB}
+.insp-obs{margin-top:-2px;margin-bottom:6px;display:none}
+.insp-obs.show{display:block}
+.insp-obs textarea{width:100%;padding:7px 9px;font-size:12px;border:1px solid var(--peligro-bg);border-radius:8px;background:#FFFBFB;min-height:40px;font-family:'DM Sans',sans-serif}
+
+/* Acordeón materias primas / equipos */
+.accordion{border:1px solid var(--crema-borde);border-radius:var(--radio);margin-bottom:8px;overflow:hidden}
+.acc-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:var(--crema);cursor:pointer;font-size:12.5px;font-weight:600}
+.acc-head .cnt{font-size:10.5px;font-weight:500;color:var(--texto-sec)}
+.acc-body{display:none;padding:4px 11px 8px}
+.acc-body.show{display:block}
+.acc-chevron{transition:transform .2s;display:inline-block}
+.accordion.open .acc-chevron{transform:rotate(180deg)}
+.item-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--crema-borde)}
+.item-row:last-child{border-bottom:none}
+.item-row .item-name{flex:1;font-size:12.5px}
+.item-row input[type=text]{width:96px;padding:5px 8px;font-size:11.5px;border:1px solid var(--crema-borde);border-radius:6px;background:var(--crema);font-family:'DM Sans',sans-serif}
+.item-row input[type=checkbox]{width:19px;height:19px;accent-color:var(--verde);flex-shrink:0}
+.item-row .stamp{font-size:9.5px;color:var(--verde);min-width:34px;text-align:right}
+
+/* Cronograma */
+.crono-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:.9rem;flex-wrap:wrap}
+.month-switch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.month-switch button{border:1px solid var(--crema-borde);background:var(--blanco);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:14px}
+.crono-scroll{overflow-x:auto;border:1px solid var(--crema-borde);border-radius:var(--radio)}
+.crono-table{border-collapse:collapse;font-size:11px;min-width:max-content}
+.crono-table th,.crono-table td{border-bottom:1px solid var(--crema-borde);border-right:1px solid #F3F0E9;padding:0;text-align:center}
+.crono-table th{background:var(--crema);font-size:9.5px;font-weight:600;color:var(--texto-sec);padding:6px 2px}
+.crono-table td.actname{position:sticky;left:0;background:var(--blanco);text-align:left;padding:7px 10px;font-size:11.5px;font-weight:500;min-width:170px;z-index:2;border-right:2px solid var(--crema-borde)}
+.crono-table th.actname{position:sticky;left:0;z-index:3;text-align:left;padding:6px 10px}
+.crono-table tr.profunda td.actname{color:var(--morado);font-weight:700}
+.crono-table tr.profunda{background:var(--morado-bg)}
+.freq-tag{font-size:8.5px;color:var(--texto-sec);display:block;font-weight:400;margin-top:1px}
+.daycell{width:22px;height:30px;cursor:pointer}
+.daycell.prog{background:#F3F9F6}
+.daycell.done{background:var(--verde-med);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.daycell.off{background:var(--blanco);cursor:default}
+.crono-legend{display:flex;gap:14px;font-size:10.5px;color:var(--texto-sec);margin-top:8px;flex-wrap:wrap}
+.crono-legend span{display:inline-flex;align-items:center;gap:5px}
+.lg-box{width:12px;height:12px;border-radius:3px;display:inline-block}
+.crono-config{display:none;margin-top:1rem;padding-top:1rem;border-top:1px dashed var(--crema-borde)}
+.crono-config.show{display:block}
+.cfg-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--crema-borde)}
+.cfg-row input[type=text]{flex:1;padding:6px 9px;font-size:12px;border:1px solid var(--crema-borde);border-radius:6px;background:var(--crema);font-family:'DM Sans',sans-serif}
+.cfg-row select{padding:6px 8px;font-size:11.5px;border:1px solid var(--crema-borde);border-radius:6px;background:var(--crema);font-family:'DM Sans',sans-serif}
+.cfg-row button{background:none;border:none;color:var(--peligro);cursor:pointer;font-size:15px}
+
+/* Lavado de manos */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.8rem;min-height:34px}
+.chip{background:var(--verde-claro);color:var(--verde-dark);font-size:12px;font-weight:600;padding:6px 8px 6px 11px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.chip button{background:none;border:none;color:var(--verde-dark);cursor:pointer;font-size:13px;line-height:1;opacity:.7}
+.sig-wrap{border:1.5px dashed var(--crema-borde);border-radius:var(--radio);background:var(--crema);position:relative}
+.sig-wrap canvas{width:100%;height:130px;display:block;touch-action:none;cursor:crosshair}
+.sig-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--texto-sec);font-size:11.5px;pointer-events:none}
+
+/* Acta limpieza profunda */
+.acta-check{display:flex;gap:10px;padding:11px;border:1px solid var(--crema-borde);border-radius:var(--radio);margin-bottom:8px}
+.acta-check input{width:19px;height:19px;accent-color:var(--morado);margin-top:1px;flex-shrink:0}
+.acta-check .t{font-size:13px;font-weight:600;margin-bottom:3px}
+.acta-check .d{font-size:11.5px;color:var(--texto-sec);margin-bottom:6px}
+.acta-check textarea{width:100%;padding:7px 9px;font-size:12px;border:1px solid var(--crema-borde);border-radius:8px;background:var(--crema);min-height:44px;font-family:'DM Sans',sans-serif}
+.resp-block{border:1px solid var(--crema-borde);border-radius:var(--radio);padding:10px;margin-bottom:8px;position:relative}
+.resp-block .rm{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--peligro);cursor:pointer;font-size:14px}
+.procedure-list{font-size:12px;line-height:1.7;padding-left:0;counter-reset:li}
+.procedure-list li{margin-bottom:5px;list-style:none;padding-left:22px;position:relative}
+.procedure-list li::before{content:counter(li);counter-increment:li;position:absolute;left:0;top:0;background:var(--morado-bg);color:var(--morado);width:16px;height:16px;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.details-panel{margin-top:.8rem}
+.details-panel summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--verde);padding:8px 0}
+
+/* MODAL DETALLE COMPLETO (auditoría) */
+.det-head{border-bottom:2px solid var(--crema-borde);padding-bottom:12px;margin-bottom:14px}
+.det-head h2{font-family:'DM Serif Display',serif;font-size:19px;margin-bottom:4px}
+.det-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--texto-sec);margin-top:6px}
+.det-meta b{color:var(--texto);font-weight:600}
+.det-section{margin-bottom:14px}
+.det-section-lbl{font-size:10.5px;font-weight:700;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:block}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 14px}
+.det-field{font-size:12.5px;padding:4px 0;border-bottom:1px dotted var(--crema-borde)}
+.det-field .k{color:var(--texto-sec);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;display:block}
+.det-field .val{font-weight:500}
+.det-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px}
+.det-table th{background:var(--crema);padding:5px 8px;text-align:left;font-size:10px;color:var(--texto-sec)}
+.det-table td{padding:5px 8px;border-bottom:1px solid var(--crema-borde)}
+.det-firma img{max-width:220px;border:1px solid var(--crema-borde);border-radius:8px;background:var(--crema)}
+@media print{
+  body>*:not(#modal-detalle){display:none!important}
+  #modal-detalle{position:static!important;background:none!important;display:block!important;padding:0!important}
+  #modal-detalle .modal{box-shadow:none;max-height:none;overflow:visible;max-width:100%;padding:0}
+  .no-print{display:none!important}
+}
+
+@media(max-width:600px){
+  .header{padding:0 .75rem;height:56px}
+  .main{padding:1rem .5rem 4rem}
+  .kpi-val{font-size:22px}
+  .area-selector{grid-template-columns:repeat(2,1fr)}
+}
+.campo-err input,.campo-err select,.campo-err textarea,.campo-err.chk-grid,.campo-err.check-grid{border-color:#A32D2D!important;background:#FCEBEB!important}
+.campo-err>label{color:#A32D2D}
+.check-grid.campo-err{border:1.5px solid #A32D2D;border-radius:10px;padding:6px}
+.badge-pend{background:#FAEEDA;color:#854F0B;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;margin-right:8px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- MODAL SUPABASE -->
+<div class="modal-bg" id="modal-config">
+  <div class="modal">
+    <h2>⚙️ Conectar base de datos</h2>
+    <p><strong>Sede Valle: usa un proyecto de Supabase NUEVO</strong>, distinto al de Quindío. Conéctalo para guardar registros en la nube y consultarlos desde cualquier dispositivo. <a href="https://supabase.com" target="_blank" style="color:var(--verde)">supabase.com →</a></p>
+    <p style="font-size:12px;font-weight:600;margin-bottom:.5rem">Ejecuta este SQL en Supabase → SQL Editor:</p>
+    <code id="sql-copy" style="max-height:220px;overflow:auto;white-space:pre-wrap">-- SanControl · Sede Valle — esquema para un proyecto Supabase NUEVO (independiente de Quindío)
+-- Ejecutar completo en Supabase → SQL Editor.
+
+-- 1. Tabla de registros (la hora de captura la pone el servidor)
+create table registros (
+  id            bigserial primary key,
+  consecutivo   text unique not null default 'PENDIENTE',
+  fecha         date not null,                       -- fecha del evento (hora de Colombia)
+  programa      text not null,
+  area          text,
+  responsable   text,
+  turno         text,
+  datos         jsonb,
+  observaciones text,
+  estado        text default 'Conforme',
+  tardio        boolean not null default false,      -- fecha del evento anterior al día de captura
+  motivo_tardio text,
+  sede          text not null default 'VALLE',
+  id_cliente    text unique,                         -- evita duplicados si la app reenvía un registro
+  created_at    timestamptz not null default now()   -- fecha/hora de captura: SIEMPRE del servidor
+);
+create index idx_reg_fecha    on registros (fecha desc);
+create index idx_reg_programa on registros (programa);
+
+-- 2. Contador atómico de consecutivos (no se repiten aunque haya varias tablets)
+create table consecutivos (
+  clave text primary key,
+  n     integer not null default 0
+);
+
+create or replace function prefijo_programa(p text) returns text language sql immutable as $$
+  select case p
+    when 'Limpieza y Desinfección' then 'LD'
+    when 'Control de Plagas' then 'CP'
+    when 'Calidad del Agua' then 'CA'
+    when 'Manejo de Residuos' then 'MR'
+    when 'Higiene del Personal' then 'HP'
+    when 'Control de Proveedores' then 'PV'
+    when 'Control de Temperaturas' then 'CT'
+    when 'Preparación de Desinfectante' then 'PD'
+    when 'Inspección de Limpieza y Desinfección' then 'IN'
+    when 'Lavado de Manos' then 'LM'
+    when 'Limpieza de Materias Primas y Equipos' then 'ME'
+    when 'Limpieza Profunda' then 'LP'
+    when 'Recolección de Residuos Sólidos y Líquidos' then 'RS'
+    when 'Avistamiento de Plagas' then 'AP'
+    when 'Aplicación de Producto y Dispositivos' then 'DP'
+    when 'Visita del Proveedor MIP' then 'VM'
+    when 'Registro de Cloro y pH' then 'CL'
+    when 'Limpieza de Tanques de Agua' then 'TQ'
+    when 'Análisis Fisicoquímico del Agua' then 'AF'
+    when 'Lavado de Canastas' then 'LC'
+    when 'Equipos: Hoja de vida' then 'EQ'
+    when 'Personal: Padrón' then 'PP'
+    else 'RG' end
+$$;
+
+-- 3. Reglas que aplica la base (no se pueden saltar desde la app)
+create or replace function registros_antes_insert() returns trigger language plpgsql as $$
+declare
+  hoy date := (now() at time zone 'America/Bogota')::date;
+  pref text := prefijo_programa(new.programa);
+  clave text;
+  num integer;
+begin
+  if new.fecha &gt; hoy then
+    raise exception 'La fecha del evento no puede ser futura (%).', new.fecha;
+  end if;
+  if new.fecha &lt; hoy - 3 then
+    raise exception 'La fecha del evento no puede tener más de 3 días de atraso (%).', new.fecha;
+  end if;
+  new.tardio := new.fecha &lt; hoy;
+  if new.tardio and coalesce(btrim(new.motivo_tardio), '') = '' then
+    raise exception 'Un registro con fecha anterior a hoy exige motivo del registro tardío.';
+  end if;
+  clave := pref || to_char(new.fecha, 'YYYYMMDD');
+  insert into consecutivos (clave, n) values (clave, 1)
+    on conflict (clave) do update set n = consecutivos.n + 1
+    returning n into num;
+  new.consecutivo := 'LVO-VA-' || pref || '-' || to_char(new.fecha, 'YYYYMMDD') || '-' || lpad(num::text, 3, '0');
+  new.created_at := now();
+  new.sede := 'VALLE';
+  return new;
+end $$;
+create trigger trg_registros_insert before insert on registros
+  for each row execute function registros_antes_insert();
+
+-- 4. Registros inmodificables: no se editan ni se borran
+create or replace function registros_bloquear() returns trigger language plpgsql as $$
+begin
+  raise exception 'Los registros no se pueden modificar ni borrar. Para corregir, cree un registro nuevo con la anotación.';
+end $$;
+create trigger trg_registros_no_update before update or delete on registros
+  for each row execute function registros_bloquear();
+
+-- 5. Permisos: la app solo puede leer e insertar
+alter table registros     enable row level security;
+alter table consecutivos  enable row level security;
+create policy "leer"     on registros for select using (true);
+create policy "insertar" on registros for insert with check (true);
+-- consecutivos no tiene políticas: solo la función (security definer) lo toca
+alter function registros_antes_insert() security definer set search_path = public;
+
+-- Nota: esta versión protege los datos (inmodificables, hora del servidor, consecutivos únicos).
+-- El inicio de sesión por usuario y rol (Supabase Auth) es la siguiente etapa.
+
+
+-- Permisos para la API (necesarios si el proyecto se creó sin &quot;Grant API access to new tables automatically&quot;)
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.registros to anon, authenticated;
+</code>
+    <div class="config-fields">
+      <div class="field"><label>Project URL</label><input type="text" id="cfg-url" placeholder="https://xxxx.supabase.co"></div>
+      <div class="field"><label>Anon Key</label><input type="text" id="cfg-key" placeholder="eyJhbGci..."></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" onclick="copiarSQL()">📋 Copiar SQL</button>
+      <button class="btn btn-primary" onclick="guardarConfig()" style="flex:1">Guardar y conectar</button>
+    </div>
+    <button class="btn" onclick="cerrarModal()" style="margin-top:10px;width:100%">Continuar (los registros quedan en cola en este dispositivo)</button>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO TARDÍO -->
+<div class="modal-bg" id="modal-tardio">
+  <div class="modal">
+    <h2>Registro con fecha anterior</h2>
+    <p id="tardio-info"></p>
+    <div class="field"><label>Motivo del registro tardío (obligatorio)</label><textarea id="tardio-motivo" placeholder="Ej: la planilla en papel se digita hoy; no había conexión..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" onclick="cerrarTardio()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarTardio()" style="flex:1">Continuar y guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE COMPLETO DE REGISTRO (para auditoría) -->
+<div class="modal-bg" id="modal-detalle">
+  <div class="modal" id="modal-detalle-content" style="max-width:640px">
+    <div id="detalle-body"></div>
+    <div style="display:flex;gap:8px;margin-top:1.25rem" class="no-print">
+      <button class="btn" onclick="cerrarDetalle()" style="flex:1">Cerrar</button>
+      <button class="btn btn-primary" onclick="imprimirDetalle()" style="flex:1">🖨️ Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <img id="logo-img" class="logo-img" alt="La Vaca Original">
+  <div class="empresa-bloque">
+    <div class="nombre">Lácteos La Vaca Original S.A.S</div>
+    <div class="nit">NIT 901.519.826-4</div>
+    <div class="sub">Saneamiento · Sede Valle · Res. 2674/2013 INVIMA</div>
+  </div>
+  <div class="header-right">
+    <span id="badge-pend" class="badge-pend" style="display:none"></span><span class="fecha-hoy" id="fecha-display"></span>
+    <button class="btn btn-outline" onclick="abrirConfig()" style="font-size:11px;padding:4px 9px">⚙️ BD</button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-outer">
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('dashboard')" data-sec="dashboard">🏠 Inicio</button>
+    <button class="nav-btn" onclick="show('limpieza')" data-sec="limpieza">🧹 Limpieza</button>
+    <button class="nav-btn" onclick="show('plagas')" data-sec="plagas">🐛 Plagas</button>
+    <button class="nav-btn" onclick="show('agua')" data-sec="agua">💧 Agua</button>
+    <button class="nav-btn" onclick="show('residuos')" data-sec="residuos">♻️ Residuos</button>
+    <button class="nav-btn" onclick="show('personal')" data-sec="personal">👷 Personal</button>
+    <button class="nav-btn" onclick="show('proveedores')" data-sec="proveedores">🚛 Proveedores</button>
+    <button class="nav-btn" onclick="show('temperaturas')" data-sec="temperaturas">🌡️ Temperaturas</button>
+    <button class="nav-btn" onclick="show('equipos')" data-sec="equipos">🛠️ Equipos</button>
+    <button class="nav-btn" onclick="show('historial')" data-sec="historial">📋 Historial</button>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div id="s-dashboard" class="section active">
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-val" id="k-hoy">0</div><div class="kpi-lbl">Registros hoy</div></div>
+    <div class="kpi"><div class="kpi-val" id="k-mes">0</div><div class="kpi-lbl">Este mes</div></div>
+    <div class="kpi"><div class="kpi-val" id="k-consec" style="font-size:13px;padding-top:6px">—</div><div class="kpi-lbl">Último consecutivo</div></div>
+    <div class="kpi"><div class="kpi-val">7</div><div class="kpi-lbl">Programas activos</div></div>
+  </div>
+  <div class="prog-grid">
+    <div class="prog-card pend" onclick="show('limpieza')"><div class="prog-ico">🧹</div><div class="prog-name">Limpieza y Desinfección</div><div class="prog-desc">10 zonas · 2 turnos diarios</div><div class="prog-st st-pend">⏰ Registro por zona/turno</div></div>
+    <div class="prog-card pend" onclick="show('plagas')"><div class="prog-ico">🐛</div><div class="prog-name">Control de Plagas</div><div class="prog-desc">MIP — monitoreo y fumigación</div><div class="prog-st st-pend">⏰ Inspección semanal</div></div>
+    <div class="prog-card ok" onclick="show('agua')"><div class="prog-ico">💧</div><div class="prog-name">Calidad del Agua</div><div class="prog-desc">Cloro residual y pH diario</div><div class="prog-st st-ok">✓ Al día</div></div>
+    <div class="prog-card ok" onclick="show('residuos')"><div class="prog-ico">♻️</div><div class="prog-name">Manejo de Residuos</div><div class="prog-desc">Clasificación y disposición</div><div class="prog-st st-ok">✓ Actualizado</div></div>
+    <div class="prog-card pend" onclick="show('personal')"><div class="prog-ico">👷</div><div class="prog-name">Higiene del Personal</div><div class="prog-desc">BPM · carnet salud · dotación</div><div class="prog-st st-pend">⏰ Verificación diaria</div></div>
+    <div class="prog-card ok" onclick="show('proveedores')"><div class="prog-ico">🚛</div><div class="prog-name">Control de Proveedores</div><div class="prog-desc">Leche, insumos y empaque</div><div class="prog-st st-ok">✓ Evaluados</div></div>
+    <div class="prog-card pend" onclick="show('temperaturas')"><div class="prog-ico">🌡️</div><div class="prog-name">Control de Temperaturas</div><div class="prog-desc">5 equipos de frío + despacho</div><div class="prog-st st-pend">⏰ Por turno y por lote</div></div>
+  </div>
+</div>
+
+<!-- ══ LIMPIEZA ══ -->
+<div id="s-limpieza" class="section">
+
+  <div class="subnav-wrap"><div class="subnav" id="lyd-subnav"></div></div>
+
+  <!-- 1. REGISTRO POR ZONA -->
+  <div id="lyd-zona" class="lyd-sub active">
+    <div class="card">
+      <div class="card-title">Limpieza y Desinfección</div>
+      <div class="card-sub">Selecciona la zona, diligencia y guarda. Repite para cada área del turno. Cada zona genera un consecutivo independiente.</div>
+
+      <span class="section-lbl">1. Selecciona la zona a registrar</span>
+      <div class="area-selector" id="area-selector">
+        <button class="area-btn" onclick="selArea(this,'Zona de recepción')"><span class="area-ico">🚪</span>Zona de recepción</button>
+        <button class="area-btn" onclick="selArea(this,'Sala de producción caliente')"><span class="area-ico">🔥</span>Producción caliente</button>
+        <button class="area-btn" onclick="selArea(this,'Sala de producción fría')"><span class="area-ico">❄️</span>Producción fría</button>
+        <button class="area-btn" onclick="selArea(this,'Zona de reposo')"><span class="area-ico">🕐</span>Zona de reposo</button>
+        <button class="area-btn" onclick="selArea(this,'Cuarto frío')"><span class="area-ico">🧊</span>Cuarto frío</button>
+        <button class="area-btn" onclick="selArea(this,'Almacén')"><span class="area-ico">📦</span>Almacén</button>
+        <button class="area-btn" onclick="selArea(this,'Área de despacho')"><span class="area-ico">🚚</span>Área de despacho</button>
+        <button class="area-btn" onclick="selArea(this,'Lockers')"><span class="area-ico">🪑</span>Lockers</button>
+        <button class="area-btn" onclick="selArea(this,'Baño y vestier')"><span class="area-ico">🚿</span>Baño y vestier</button>
+        <button class="area-btn" onclick="selArea(this,'Comedor')"><span class="area-ico">🍽️</span>Comedor</button>
+        <button class="area-btn" onclick="selArea(this,'Oficinas')"><span class="area-ico">🗂️</span>Oficinas <small style="color:#5B3E96;font-weight:700">NUEVO</small></button>
+        <button class="area-btn" onclick="lydIrCanastas()"><span class="area-ico">🧺</span>Lavado de canastas <small style="color:#5B3E96;font-weight:700">NUEVO</small></button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>Zona seleccionada</label><input type="text" id="l-area" placeholder="Toca una zona arriba" readonly style="font-weight:600;color:var(--verde)"></div>
+        <div class="field"><label>Fecha</label><input type="date" id="l-fecha"></div>
+        <div class="field"><label>Turno</label>
+          <select id="l-turno"><option value="">Selecciona…</option>
+            <option>Mañana (8am – 3pm)</option>
+            <option>Tarde (12pm – 7pm)</option>
+          </select>
+        </div>
+        <div class="field"><label>Responsable</label><input type="text" id="l-resp" placeholder="Nombre del operario"></div>
+      </div>
+
+      <span class="section-lbl">2. Actividades realizadas en esta zona</span>
+      <div class="check-grid" id="chk-limpieza">
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Barrido en seco</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Lavado con detergente</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Enjuague</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Desinfección de pisos</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Desinfección de superficies de contacto</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Limpieza de paredes</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Limpieza de equipos / mesas</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Lavado de utensilios</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Limpieza de canales y desagües</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Reposición insumos de higiene</span></label>
+      </div>
+
+      <span class="section-lbl">3. Producto desinfectante usado</span>
+      <div class="form-grid">
+        <div class="field"><label>Desinfectante</label>
+          <select id="l-desinfectante"><option value="">Selecciona…</option>
+            <option>Hipoclorito de sodio</option>
+            <option>Amonio cuaternario</option>
+            <option>Ácido peracético</option>
+            <option>Yodoforo</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Concentración (ppm) <span class="badge-freq">200–500 ppm</span></label>
+          <input type="number" id="l-ppm" placeholder="200">
+          <span class="hint">Superficies contacto: 200 ppm · Pisos: 500 ppm</span>
+        </div>
+        <div class="field"><label>Tiempo de contacto (min)</label><input type="number" id="l-tiempo" placeholder="10"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label>Observaciones / Novedades de esta zona</label>
+        <textarea id="l-obs" placeholder="Novedades específicas: equipo sucio, mancha difícil, área requirió retratamiento..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="limpiarFormLimpieza()">🔄 Nueva zona</button>
+        <button class="btn btn-primary" onclick="guardarLimpieza()">💾 Guardar este registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PREPARACIÓN DE DESINFECTANTE (PLD-F01) -->
+  <div id="lyd-prep" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Preparación y Uso de Desinfectante <span class="card-code">PLD-F01</span></div>
+      <div class="card-sub">Verifique la concentración cada vez que inicie turno, cambie el dispensador o prepare la solución madre. Compare la tirilla con el patrón de colores del empaque.</div>
+
+      <div class="alerta alerta-info">💡 <strong>Rangos de referencia:</strong> Hipoclorito de sodio — superficies de contacto <strong>200 ppm</strong>, pisos y áreas generales <strong>500 ppm</strong>. Amonio cuaternario — <strong>200–400 ppm</strong>. Ácido peracético — <strong>80–200 ppm</strong>. Consulte siempre la ficha técnica del proveedor. Al elegir <strong>Hipoclorito de sodio</strong>, los ml de producto se calculan solos con base en los litros de agua (20 ml/L por defecto, ajustable).</div>
+
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="pd-fecha"></div>
+        <div class="field"><label>Producto</label>
+          <select id="pd-producto" onchange="lydActualizarRango()">
+            <option>Hipoclorito de sodio</option>
+            <option>Amonio cuaternario</option>
+            <option>Ácido peracético</option>
+            <option>Yodoforo</option>
+            <option>Detergente alcalino</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>Uso destinado</label>
+          <select id="pd-uso" onchange="lydActualizarRango()">
+            <option>Superficies de contacto</option>
+            <option>Pisos y áreas generales</option>
+            <option>Equipos</option>
+            <option>Utensilios</option>
+            <option>Manos</option>
+            <option>Aspersión ambiental</option>
+            <option>Materias primas (fruver)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Cant. agua (L)</label><input type="number" id="pd-lt" placeholder="10" oninput="lydCalcularML()"></div>
+        <div class="field" id="pd-ratio-field" style="display:none">
+          <label>Dilución (ml por litro)</label>
+          <input type="number" id="pd-ratio" value="20" oninput="lydCalcularML()">
+          <span class="hint">Estándar hipoclorito: 20 ml/L</span>
+        </div>
+        <div class="field">
+          <label>Cant. producto (ml) <span id="pd-ml-badge" class="badge b-info" style="display:none">🧮 Auto</span></label>
+          <input type="number" id="pd-ml" placeholder="20" oninput="lydMlEditadoManual()">
+          <span class="hint" id="pd-ml-hint" style="display:none"></span>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Concentración medida <span id="pd-rango" class="b-freq badge">200 ppm</span></label><input type="number" id="pd-conc" placeholder="ppm o pH"></div>
+        <div class="field"><label>&nbsp;</label>
+          <label style="display:flex;align-items:center;gap:7px;padding:8px 0;font-size:12.5px;font-weight:500;cursor:pointer">
+            <input type="checkbox" id="pd-correccion" style="width:17px;height:17px;accent-color:var(--peligro)" onchange="lydToggleCorreccion()"> Requiere corrección
+          </label>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Responsable preparación</label><input type="text" id="pd-resp1" placeholder="Nombre"></div>
+        <div class="field"><label>Responsable verificación</label><input type="text" id="pd-resp2" placeholder="Nombre"></div>
+      </div>
+      <div class="alerta alerta-warn" id="pd-alerta-corr" style="display:none">⚠️ Diligencie un nuevo renglón con la corrección de la preparación una vez ajustada la concentración. No use la solución hasta confirmar el nuevo valor.</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lydGuardarPrep()">💾 Guardar preparación</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Preparaciones de hoy</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Producto</th><th>Uso</th><th>Conc.</th><th>Estado</th></tr></thead>
+          <tbody id="pd-body"><tr><td colspan="5" class="hist-empty">Sin registros hoy todavía.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. INSPECCIÓN L&D (PLD-F02) -->
+  <div id="lyd-insp" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Inspección de Limpieza y Desinfección <span class="card-code">PLD-F02</span></div>
+      <div class="card-sub">El formato oficial es de frecuencia semanal — se deja seleccionable para permitir uso diario según la operación.</div>
+      <div class="form-grid">
+        <div class="field"><label>Frecuencia de esta inspección</label>
+          <select id="insp-frec"><option>Diaria</option><option>Semanal</option></select>
+        </div>
+        <div class="field"><label>Persona que inspecciona</label><input type="text" id="insp-persona" placeholder="Nombre"></div>
+        <div class="field"><label>Fecha</label><input type="date" id="insp-fecha"></div>
+        <div class="field"><label>Hora</label><input type="time" id="insp-hora"></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-val" id="insp-conf">16</div><div class="kpi-lbl">Conformes</div></div>
+        <div class="kpi"><div class="kpi-val" id="insp-noconf" style="color:var(--peligro)">0</div><div class="kpi-lbl">No conformes</div></div>
+        <div class="kpi"><div class="kpi-val" id="insp-pct">100%</div><div class="kpi-lbl">Cumplimiento</div></div>
+      </div>
+
+      <span class="section-lbl">Verificación por área</span>
+      <div id="insp-list"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lydGuardarInsp()">💾 Guardar inspección</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CRONOGRAMA (PLD-F03) -->
+  <div id="lyd-crono" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Cronograma de Limpieza y Desinfección <span class="card-code">PLD-F03</span></div>
+      <div class="card-sub">Programado (fondo claro) vs. Ejecutado (☑ verde). Toca un día programado para marcarlo. Incluye la Limpieza Profunda con periodicidad configurable — se marca sola al guardar el acta.</div>
+
+      <div class="crono-toolbar">
+        <div class="month-switch">
+          <button onclick="lydCambiarMes(-1)">‹</button>
+          <span id="crono-mes-label">—</span>
+          <button onclick="lydCambiarMes(1)">›</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="lydToggleConfig()">⚙️ Configurar actividades</button>
+      </div>
+
+      <div class="crono-scroll"><table class="crono-table" id="crono-table"></table></div>
+
+      <div class="crono-legend">
+        <span><span class="lg-box" style="background:#F3F9F6;border:1px solid var(--crema-borde)"></span> Programado</span>
+        <span><span class="lg-box" style="background:var(--verde-med)"></span> Ejecutado</span>
+        <span><span class="lg-box" style="background:var(--morado-bg)"></span> Limpieza profunda</span>
+        <span><span class="lg-box" style="background:var(--blanco);border:1px solid var(--crema-borde)"></span> No aplica ese día</span>
+      </div>
+
+      <div class="crono-config" id="crono-config">
+        <span class="section-lbl">Actividades y frecuencia</span>
+        <div id="cfg-list"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="lydAgregarActividad()">+ Agregar actividad</button>
+        <div class="alerta alerta-info" style="margin-top:1rem">🧼 <strong>Limpieza profunda:</strong> define cada cuánto se realiza. Al registrar el acta en la pestaña "Limpieza Profunda", el día queda marcado aquí automáticamente.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. LAVADO DE MANOS (PLD-F04) -->
+  <div id="lyd-manos" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Registro de Lavado de Manos <span class="card-code">PLD-F04</span></div>
+      <div class="card-sub">Un registro por manipulador, por día. Cada vez que se lave las manos, toque "Registrar ahora" para dejar la marca de hora.</div>
+
+      <div class="form-grid">
+        <div class="field"><label>Manipulador</label>
+          <input type="text" id="manos-nombre" list="manos-sugeridos" placeholder="Nombre completo">
+          <datalist id="manos-sugeridos"></datalist>
+        </div>
+        <div class="field"><label>Fecha</label><input type="date" id="manos-fecha"></div>
+      </div>
+
+      <span class="section-lbl">Horas registradas</span>
+      <div class="chips" id="manos-chips"></div>
+      <button class="btn btn-outline btn-sm" onclick="lydRegistrarHora()">🕐 Registrar ahora</button>
+
+      <span class="section-lbl" style="margin-top:1rem">Firma de confirmación</span>
+      <div class="sig-wrap">
+        <canvas id="sigManos"></canvas>
+        <div class="sig-empty" id="sigManosEmpty">Firme aquí con el dedo o el mouse</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px">
+        <button class="btn btn-sm" onclick="lydClearSig('sigManos','sigManosEmpty')">🔄 Limpiar firma</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lydGuardarManos()">💾 Guardar registro del día</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Registros de hoy</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Manipulador</th><th>N.° lavados</th><th>Primera</th><th>Última</th><th>Firma</th></tr></thead>
+          <tbody id="manos-log-body"><tr><td colspan="5" class="hist-empty">Sin registros hoy todavía.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. MATERIAS PRIMAS Y EQUIPOS (PLD-F05) -->
+  <div id="lyd-mpeq" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Limpieza y Desinfección de Materias Primas y Equipos <span class="card-code">PLD-F05</span></div>
+      <div class="card-sub">Marque cada ítem al terminar su limpieza — se registra la hora automáticamente. Toque una categoría para expandirla.</div>
+
+      <span class="section-lbl">Insumos usados hoy</span>
+      <div class="form-grid">
+        <div class="field"><label>Detergente</label><input type="text" id="mpeq-deter" placeholder="Producto"></div>
+        <div class="field"><label>Desinfectante</label><input type="text" id="mpeq-desinf" placeholder="Producto"></div>
+        <div class="field"><label>Aspersión ambiental</label><input type="text" id="mpeq-asper" placeholder="Producto"></div>
+      </div>
+
+      <div id="mpeq-accordions"></div>
+
+      <span class="section-lbl" style="margin-top:1rem">Verificación final</span>
+      <div class="form-grid">
+        <div class="field"><label>Verificado por (supervisor)</label><input type="text" id="mpeq-verifpor" placeholder="Nombre"></div>
+        <div class="field"><label>Hora de verificación</label><input type="time" id="mpeq-verifhora"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lydGuardarMpeq()">💾 Guardar registro completo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. LAVADO DE CANASTAS (NUEVO EN VALLE) -->
+  <div id="lyd-canastas" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Lavado de Canastas <span class="card-code">NUEVO · Valle</span></div>
+      <div class="card-sub">Registro propio del área de lavado de canastas. Todos los datos son obligatorios.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha del evento</label><input type="date" id="lc-fecha"></div>
+        <div class="field"><label>Turno</label><select id="lc-turno"><option value="">Selecciona…</option><option>Mañana (8am – 3pm)</option><option>Tarde (12pm – 7pm)</option></select></div>
+        <div class="field"><label>Responsable</label><input type="text" id="lc-resp" placeholder="Nombre del operario"></div>
+        <div class="field"><label>Canastas lavadas</label><input type="number" id="lc-cant" min="1" placeholder="Cantidad"></div>
+      </div>
+
+      <span class="section-lbl">Pasos realizados</span>
+      <div class="check-grid" id="chk-canastas">
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Retiro de residuos y restos de producto</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Prelavado con agua potable</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Lavado con detergente</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Enjuague</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Desinfección por inmersión o aspersión</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Enjuague final y escurrido</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Almacenadas sobre estibas, sin contacto con el piso</span></label>
+      </div>
+
+      <span class="section-lbl">Desinfectante</span>
+      <div class="form-grid">
+        <div class="field"><label>Desinfectante</label>
+          <select id="lc-desinfectante"><option value="">Selecciona…</option><option>Hipoclorito de sodio</option><option>Amonio cuaternario</option><option>Ácido peracético</option></select>
+        </div>
+        <div class="field"><label>Concentración medida (ppm)</label><input type="number" id="lc-ppm" min="1" placeholder="200"><span class="hint">Se evalúa con el rango de la tabla de desinfectantes (utensilios)</span></div>
+        <div class="field"><label>Tiempo de contacto (min)</label><input type="number" id="lc-tiempo" min="1" placeholder="10"></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Observaciones <span class="badge-freq">opcional</span></label><textarea id="lc-obs" placeholder="Novedades del lavado..."></textarea></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="lydGuardarCanastas()">💾 Guardar lavado</button></div>
+    </div>
+  </div>
+
+  <!-- 7. LIMPIEZA PROFUNDA (PLD-F06) -->
+  <div id="lyd-profunda" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Acta de Limpieza Profunda <span class="card-code">PLD-F06</span></div>
+      <div class="card-sub">Se genera según la periodicidad definida en el Cronograma. Al guardar, marca automáticamente el día correspondiente como ejecutado allí.</div>
+
+      <div class="form-grid">
+        <div class="field"><label>Fecha de la jornada</label><input type="date" id="lp-fecha"></div>
+        <div class="field"><label>Duración (horas)</label><input type="number" id="lp-duracion" placeholder="4"></div>
+      </div>
+
+      <span class="section-lbl">Actividades realizadas</span>
+      <div class="acta-check">
+        <input type="checkbox" id="lp-chk-0" checked>
+        <div style="flex:1"><div class="t">Superficies</div><div class="d">Limpieza y desinfección profunda de pisos, paredes, techos y mesas.</div>
+          <textarea id="lp-obs-0" placeholder="Observaciones (opcional)"></textarea></div>
+      </div>
+      <div class="acta-check">
+        <input type="checkbox" id="lp-chk-1" checked>
+        <div style="flex:1"><div class="t">Equipos</div><div class="d">Estufas, empacadora al vacío, mesas de acero inoxidable, enfriadores y congeladores.</div>
+          <textarea id="lp-obs-1" placeholder="Observaciones (opcional)"></textarea></div>
+      </div>
+      <div class="acta-check">
+        <input type="checkbox" id="lp-chk-2" checked>
+        <div style="flex:1"><div class="t">Utensilios y herramientas</div><div class="d">Ollas, recipientes, jarras, estanterías, recipientes de residuos.</div>
+          <textarea id="lp-obs-2" placeholder="Observaciones (opcional)"></textarea></div>
+      </div>
+      <div class="acta-check">
+        <input type="checkbox" id="lp-chk-3" checked>
+        <div style="flex:1"><div class="t">Dotación y BPM del personal</div><div class="d">Evaluación de dotación y buenas prácticas de manufactura al personal manipulador.</div>
+          <textarea id="lp-obs-3" placeholder="Observaciones (opcional)"></textarea></div>
+      </div>
+
+      <span class="section-lbl" style="margin-top:1rem">Responsables de operación</span>
+      <div id="lp-resp-list"></div>
+      <button class="btn btn-outline btn-sm" onclick="lydAgregarResponsable()">+ Agregar responsable</button>
+
+      <span class="section-lbl" style="margin-top:1rem">Responsable jefatura de planta</span>
+      <div class="form-grid">
+        <div class="field"><label>Nombre</label><input type="text" id="lp-jefatura-nombre" placeholder="Nombre completo"></div>
+      </div>
+      <div class="sig-wrap">
+        <canvas id="sigJefatura"></canvas>
+        <div class="sig-empty" id="sigJefaturaEmpty">Firme aquí</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px">
+        <button class="btn btn-sm" onclick="lydClearSig('sigJefatura','sigJefaturaEmpty')">🔄 Limpiar firma</button>
+      </div>
+
+      <details class="details-panel">
+        <summary>📖 Ver procedimiento general de limpieza y desinfección (referencia INVIMA)</summary>
+        <div class="alerta alerta-info" style="margin-top:.6rem">Primero realice un buen barrido y aplique agua fría — no lave áreas muy sucias con detergente sin retirar antes los residuos sólidos. No desinfecte áreas que no estén completamente limpias. Respete siempre las concentraciones establecidas y verifique que no queden residuos de desinfectante sobre superficies de contacto con alimento.</div>
+        <span class="section-lbl">Orden de lavado por área</span>
+        <ol class="procedure-list">
+          <li>Cielos y estructuras aéreas</li>
+          <li>Paredes y puertas</li>
+          <li>Equipos, mesas, maquinaria y utensilios</li>
+          <li>Pisos y desagües</li>
+        </ol>
+      </details>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="lydGuardarProfunda()">💾 Guardar acta</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ PLAGAS ══ -->
+<div id="s-plagas" class="section">
+
+  <div class="subnav-wrap"><div class="subnav" id="plg-subnav"></div></div>
+
+  <!-- 1. AVISTAMIENTOS (PPLA-F03) -->
+  <div id="plg-avist" class="lyd-sub active">
+    <div class="card">
+      <div class="card-title">Registro de Avistamiento de Plagas <span class="card-code">PPLA-F03</span></div>
+      <div class="card-sub">Regístralo apenas lo veas — no esperes a la próxima inspección. Cada avistamiento queda con su propio consecutivo.</div>
+      <div id="av-alerta"></div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="av-fecha"></div>
+        <div class="field"><label>Tipo de plaga</label>
+          <select id="av-tipo">
+            <option>Ratón casero</option><option>Rata de techo</option><option>Rata de alcantarilla</option>
+            <option>Cucaracha germánica</option><option>Cucaracha oriental</option><option>Cucaracha americana</option>
+            <option>Mosca</option><option>Hormigas</option><option>Señales de infestación</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>Área</label><input type="text" id="av-area" placeholder="Ej: Cuarto frío"></div>
+        <div class="field"><label>Hora</label><input type="time" id="av-hora"></div>
+      </div>
+      <div class="field"><label>Comentarios</label><textarea id="av-obs" placeholder="Descripción del avistamiento"></textarea></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="plgGuardarAvistamiento()">💾 Guardar avistamiento</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Avistamientos del mes</div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-val" id="av-kpi-total">0</div><div class="kpi-lbl">Este mes</div></div>
+        <div class="kpi"><div class="kpi-val" id="av-kpi-tipo" style="font-size:12px;padding-top:5px">—</div><div class="kpi-lbl">Tipo más frecuente</div></div>
+        <div class="kpi"><div class="kpi-val" id="av-kpi-zona" style="font-size:12px;padding-top:5px">—</div><div class="kpi-lbl">Zona más afectada</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Fecha</th><th>Tipo</th><th>Área</th><th>Hora</th></tr></thead>
+          <tbody id="av-body"><tr><td colspan="4" class="hist-empty">Sin avistamientos aún.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. CRONOGRAMA (PPLA-F01) -->
+  <div id="plg-crono" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Cronograma de Control de Plagas <span class="card-code">PPLA-F01</span></div>
+      <div class="card-sub">Se marca solo cuando registras una fumigación/revisión de trampas en "Aplicación de Producto" o una visita del proveedor.</div>
+      <div class="crono-toolbar">
+        <div class="month-switch"><button onclick="plgCambiarMes(-1)">‹</button><span id="plg-crono-mes-label">—</span><button onclick="plgCambiarMes(1)">›</button></div>
+      </div>
+      <div class="crono-scroll"><table class="crono-table" id="plg-crono-table"></table></div>
+      <div class="crono-legend">
+        <span><span class="lg-box" style="background:#F3F9F6;border:1px solid var(--crema-borde)"></span> Programado</span>
+        <span><span class="lg-box" style="background:var(--verde-med)"></span> Ejecutado</span>
+        <span><span class="lg-box" style="background:var(--blanco);border:1px solid var(--crema-borde)"></span> No aplica ese día</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. APLICACIÓN DE PRODUCTO / DISPOSITIVOS (PPLA-F02) -->
+  <div id="plg-disp" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Aplicación de Producto y Verificación de Dispositivos <span class="card-code">PPLA-F02</span></div>
+      <div class="card-sub">Registra cada aplicación o revisión de cebos/trampas — incluye el estado del dispositivo para saber si necesita mantenimiento.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="di-fecha"></div>
+        <div class="field"><label>Hora de aplicación</label><input type="time" id="di-hora"></div>
+        <div class="field"><label>Producto para la prevención</label>
+          <select id="di-producto">
+            <option>Cebo rodenticida en bloque</option><option>Gel insecticida</option><option>Trampa pegante</option>
+            <option>Aspersión residual</option><option>Fumigación con nebulizador</option><option>Trampa de luz UV</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>Lugar / dispositivo</label><input type="text" id="di-lugar" placeholder="Ej: Estación cebo #3 - bodega"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Estado del dispositivo</label>
+          <select id="di-estado">
+            <option value="Bueno">✅ Bueno</option>
+            <option value="Requiere mantenimiento">⚠️ Requiere mantenimiento</option>
+            <option value="Dañado">❌ Dañado o consumido</option>
+          </select>
+        </div>
+        <div class="field"><label>Responsable</label><input type="text" id="di-resp" placeholder="Nombre"></div>
+      </div>
+      <span class="section-lbl">Firma responsable</span>
+      <div class="sig-wrap"><canvas id="sigDisp"></canvas><div class="sig-empty" id="sigDispEmpty">Firme aquí</div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn btn-sm" onclick="lydClearSig('sigDisp','sigDispEmpty')">🔄 Limpiar firma</button></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="plgGuardarDispositivo()">💾 Guardar registro</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Registros de hoy</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Hora</th><th>Producto</th><th>Lugar</th><th>Estado</th></tr></thead>
+          <tbody id="di-body"><tr><td colspan="4" class="hist-empty">Sin registros hoy todavía.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. VISITA DEL PROVEEDOR MIP -->
+  <div id="plg-visita" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Visita del Proveedor MIP</div>
+      <div class="card-sub">Registro general de la visita de la empresa fumigadora certificada · complementa los formatos anteriores.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="vp-fecha"></div>
+        <div class="field"><label>Tipo de actividad</label>
+          <select id="vp-tipo">
+            <option>Inspección / monitoreo</option><option>Fumigación preventiva</option>
+            <option>Tratamiento correctivo</option><option>Desratización</option><option>Desinsectación</option>
+            <option>Diagnóstico anual de focos</option>
+          </select>
+        </div>
+        <div class="field"><label>Inspector / Empresa</label><input type="text" id="vp-resp" placeholder="Nombre o empresa certificada"></div>
+        <div class="field"><label>N.° certificado INVIMA</label><input type="text" id="vp-cert" placeholder="CM-XXXX-XX"></div>
+      </div>
+      <div class="field"><label>Observaciones</label><textarea id="vp-obs" placeholder="Hallazgos generales y recomendaciones del proveedor..."></textarea></div>
+      <div class="alerta alerta-info">ℹ️ Si la visita fue una fumigación o revisión de trampas, se marcará automáticamente en el Cronograma.</div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="plgGuardarVisita()">💾 Guardar visita</button></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ AGUA ══ -->
+<div id="s-agua" class="section">
+
+  <div class="subnav-wrap"><div class="subnav" id="agua-subnav"></div></div>
+
+  <!-- 1. CLORO Y PH (PAP-F01) -->
+  <div id="agua-cloro" class="lyd-sub active">
+    <div class="card">
+      <div class="card-title">Registro de Cloro y pH <span class="card-code">PAP-F01</span></div>
+      <div class="card-sub">Chequeo rápido y frecuente por sitio — varias veces al día si es necesario · Decreto 1575/2007 y Resolución 2115/2007 (parámetros de cloro residual y pH)</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="cl-fecha"></div>
+        <div class="field"><label>Hora</label><input type="time" id="cl-hora"></div>
+        <div class="field"><label>Sitio</label>
+          <select id="cl-sitio">
+            <option>Red principal entrada planta</option><option>Tanque de almacenamiento</option>
+            <option>Sala de producción caliente</option><option>Sala de producción fría</option>
+            <option>Área de lavado utensilios</option><option>Baño / vestier</option>
+          </select>
+        </div>
+        <div class="field"><label>Responsable</label><input type="text" id="cl-resp" placeholder="Nombre"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Cloro residual (mg/L) <span class="badge-freq">0.3–2 mg/L</span></label><input type="number" step="0.1" id="cl-cloro" placeholder="0.5" oninput="aguaEvaluarClorPh()"></div>
+        <div class="field"><label>pH <span class="badge-freq">6.5–9</span></label><input type="number" step="0.1" id="cl-ph" placeholder="7.2" oninput="aguaEvaluarClorPh()"></div>
+      </div>
+      <div id="cl-estado"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="aguaGuardarCloro()">💾 Guardar lectura</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Lecturas de hoy</div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-val" id="cl-kpi-total">0</div><div class="kpi-lbl">Lecturas</div></div>
+        <div class="kpi"><div class="kpi-val" id="cl-kpi-cloro">—</div><div class="kpi-lbl">Cloro promedio</div></div>
+        <div class="kpi"><div class="kpi-val" id="cl-kpi-ph">—</div><div class="kpi-lbl">pH promedio</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Hora</th><th>Sitio</th><th>Cloro</th><th>pH</th><th>Estado</th></tr></thead>
+          <tbody id="cl-body"><tr><td colspan="5" class="hist-empty">Sin lecturas hoy todavía.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. LIMPIEZA DE TANQUES (PAP-F02) -->
+  <div id="agua-tanques" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Estado de Tanques</div>
+      <div class="card-sub">Días desde la última limpieza registrada · alerta cuando se pasa del umbral definido.</div>
+      <div class="form-grid">
+        <div class="field"><label>Frecuencia recomendada (días)</label><input type="number" id="tq-umbral" oninput="aguaRenderTanques()"></div>
+      </div>
+      <div id="tanques-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Limpieza y Desinfección de Tanques <span class="card-code">PAP-F02</span></div>
+      <div class="card-sub">Registra cada limpieza — reinicia el contador de días automáticamente.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="tq-fecha"></div>
+        <div class="field"><label>Hora de L&D</label><input type="time" id="tq-hora"></div>
+        <div class="field"><label>Producto desinfectante</label><input type="text" id="tq-producto" placeholder="Ej: Hipoclorito de sodio"></div>
+        <div class="field"><label>Tanque / lugar de aplicación</label>
+          <select id="tq-lugar"><option>Tanque de almacenamiento principal</option><option>Tanque elevado</option><option>Otro</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Responsable</label><input type="text" id="tq-resp" placeholder="Nombre"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="aguaGuardarTanque()">💾 Guardar limpieza</button></div>
+    </div>
+  </div>
+
+  <!-- 3. ANÁLISIS Y VERIFICACIÓN -->
+  <div id="agua-analisis" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Análisis Fisicoquímico y Verificación</div>
+      <div class="card-sub">Chequeo más completo — turbidez, microbiológico y estado general del sistema de agua.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="an-fecha"></div>
+        <div class="field"><label>Punto de muestreo</label>
+          <select id="an-punto"><option>Tanque de almacenamiento</option><option>Red principal entrada planta</option><option>Sala de producción</option></select>
+        </div>
+        <div class="field"><label>Turbidez (NTU) <span class="badge-freq">≤ 2</span></label><input type="number" step="0.1" id="an-turb" placeholder="0.8"></div>
+        <div class="field"><label>Temperatura °C</label><input type="number" step="0.5" id="an-temp" placeholder="18"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Resultado microbiológico</label>
+          <select id="an-micro"><option>— Pendiente análisis —</option><option>✅ Apto — sin coliformes</option><option>❌ No apto — coliformes presentes</option></select>
+        </div>
+        <div class="field"><label>Laboratorio acreditado</label><input type="text" id="an-lab" placeholder="Nombre del laboratorio"></div>
+      </div>
+      <div class="check-grid" id="chk-analisis-agua">
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Tanque limpio y desinfectado</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Tapa sellada en buen estado</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Sin presencia de vectores</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Tuberías sin fugas</span></label>
+      </div>
+      <div class="field"><label>Observaciones / Acciones correctivas</label><textarea id="an-obs" placeholder="Si algún parámetro está fuera de rango describa la acción tomada..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="aguaGuardarAnalisis()">💾 Guardar análisis</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ RESIDUOS ══ -->
+<div id="s-residuos" class="section">
+
+  <div class="subnav-wrap"><div class="subnav" id="res-subnav"></div></div>
+
+  <!-- 1. RECOLECCIÓN DE RESIDUOS (PMIR-F01) -->
+  <div id="res-recol" class="lyd-sub active">
+    <div class="card">
+      <div class="card-title">Registro de Recolección de Residuos <span class="card-code">PMIR-F01</span></div>
+      <div class="card-sub">Registra cada recolección real — puede haber varias al día. Cada una queda con su propio consecutivo para trazabilidad.</div>
+
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="rc-fecha"></div>
+        <div class="field"><label>Tipo de residuo</label>
+          <select id="rc-tipo" onchange="resActualizarRef()">
+            <option value="Orgánicos">Orgánicos (frutas, lácteos vencidos)</option>
+            <option value="Reciclables">Reciclables (cartón, plástico)</option>
+            <option value="No aprovechables">No aprovechables (mezcla)</option>
+            <option value="Peligrosos">Peligrosos (envases desinfectantes)</option>
+            <option value="Aguas residuales">Aguas residuales de proceso</option>
+            <option value="Residuos de barrido">Residuos de barrido / aseo</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="field"><label>Cantidad</label><input type="number" step="0.1" id="rc-cant" placeholder="0"></div>
+        <div class="field"><label>Unidad</label><select id="rc-unidad"><option value="kg">kg</option><option value="L">L</option></select></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Responsable</label><input type="text" id="rc-resp" placeholder="Nombre"></div>
+      </div>
+      <div class="alerta alerta-info" id="rc-ref"></div>
+      <div class="field"><label>Comentarios</label><textarea id="rc-obs" placeholder="Novedades de la recolección (opcional)"></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="resGuardarRecoleccion()">💾 Guardar recolección</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="font-size:14px">Recolecciones de hoy</div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-val" id="rc-kpi-total">0</div><div class="kpi-lbl">Recolecciones</div></div>
+        <div class="kpi"><div class="kpi-val" id="rc-kpi-kg">0</div><div class="kpi-lbl">Kg totales</div></div>
+        <div class="kpi"><div class="kpi-val" id="rc-kpi-l">0</div><div class="kpi-lbl">Litros totales</div></div>
+        <div class="kpi"><div class="kpi-val" id="rc-kpi-top" style="font-size:12px;padding-top:5px">—</div><div class="kpi-lbl">Mayor volumen</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Tipo</th><th>Cantidad</th><th>Responsable</th></tr></thead>
+          <tbody id="rc-body"><tr><td colspan="4" class="hist-empty">Sin recolecciones hoy todavía.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. VERIFICACIÓN DEL ÁREA -->
+  <div id="res-verif" class="lyd-sub">
+    <div class="card">
+      <div class="card-title">Verificación del Área de Residuos</div>
+      <div class="card-sub">Estado general del cuarto de basuras y clasificación en la fuente · complementa el registro de recolección.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="vr-fecha"></div>
+        <div class="field"><label>Turno</label><select id="vr-turno"><option value="">Selecciona…</option><option>Mañana (8am–3pm)</option><option>Tarde (12pm–7pm)</option></select></div>
+        <div class="field"><label>Responsable</label><input type="text" id="vr-resp" placeholder="Nombre"></div>
+      </div>
+      <span class="section-lbl">Referencia de clasificación por color de caneca</span>
+      <div class="tbl-wrap">
+        <table style="margin-bottom:1rem">
+          <thead><tr><th>Tipo de residuo</th><th>Caneca</th><th>Disposición</th></tr></thead>
+          <tbody>
+            <tr><td>Orgánicos</td><td><span class="badge b-ok">Verde</span></td><td>Compostaje / gestor</td></tr>
+            <tr><td>Reciclables</td><td><span class="badge b-info">Azul</span></td><td>Reciclador de oficio</td></tr>
+            <tr><td>No aprovechables</td><td><span class="badge" style="background:#eee;color:#555">Gris</span></td><td>Recolección municipal</td></tr>
+            <tr><td>Peligrosos</td><td><span class="badge b-bad">Rojo</span></td><td>Gestor INVIMA autorizado</td></tr>
+            <tr><td>Aguas residuales</td><td><span class="badge b-info">Industrial</span></td><td>PTAR / alcantarillado</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <span class="section-lbl">Verificación</span>
+      <div class="check-grid" id="chk-verif-residuos">
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Canecas lavadas y desinfectadas</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Cuarto de basuras limpio</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Separación en la fuente correcta</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Sin residuos en zonas de producción</span></label>
+        <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Trampa de grasas operando</span></label>
+      </div>
+      <div class="field"><label>Observaciones</label><textarea id="vr-obs" placeholder="Novedades en disposición, gestión especial..."></textarea></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="resGuardarVerificacion()">💾 Guardar verificación</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ PERSONAL ══ -->
+<div id="s-personal" class="section">
+  <div class="card">
+    <div class="card-title">Higiene y Salud del Personal</div>
+    <div class="card-sub">Verificación BPM por turno · Resolución 2674/2013 Art. 14</div>
+    <div class="form-grid">
+      <div class="field"><label>Fecha</label><input type="date" id="pe-fecha"></div>
+      <div class="field"><label>Turno</label><select id="pe-turno"><option value="">Selecciona…</option><option>Mañana (8am–3pm)</option><option>Tarde (12pm–7pm)</option></select></div>
+      <div class="field"><label>Supervisor</label><input type="text" id="pe-sup" placeholder="Nombre del supervisor"></div>
+    </div>
+    <span class="section-lbl">Verificación por operario</span>
+    <div class="tbl-wrap">
+      <table id="tbl-operarios"><thead><tr><th style="width:22%">Operario</th><th>Uniforme</th><th>Tapabocas</th><th>Cofia</th><th>Uñas/joyería</th><th>Sin lesiones</th><th>Carnet salud</th></tr></thead>
+      <tbody>
+        <tr><td><input class="tbl-input" style="width:100%" placeholder="Nombre 1"></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>Vigente</option><option>Vencido</option></select></td></tr>
+        <tr><td><input class="tbl-input" style="width:100%" placeholder="Nombre 2"></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>Vigente</option><option>Vencido</option></select></td></tr>
+        <tr><td><input class="tbl-input" style="width:100%" placeholder="Nombre 3"></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>Vigente</option><option>Vencido</option></select></td></tr>
+        <tr><td><input class="tbl-input" style="width:100%" placeholder="Nombre 4"></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>Vigente</option><option>Vencido</option></select></td></tr>
+        <tr><td><input class="tbl-input" style="width:100%" placeholder="Nombre 5"></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>✓</option><option>✗</option></select></td><td><select class="tbl-select"><option>Vigente</option><option>Vencido</option></select></td></tr>
+      </tbody></table>
+    </div>
+    <span class="section-lbl">Capacitaciones realizadas este mes</span>
+    <div class="check-grid" id="chk-capacitaciones">
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>BPM — Buenas prácticas de manufactura</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Técnica correcta de lavado de manos</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Inocuidad en postres y dulces</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Manejo higiénico de leche cruda</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Control de temperaturas de cocción</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>ETAs — Enfermedades transmitidas por alimentos</span></label>
+    </div>
+    <div class="field"><label>Observaciones / Novedades de salud</label><textarea id="pe-obs" placeholder="Operarios con síntomas, permisos, reemplazos..."></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="personalGuardar()">💾 Guardar registro</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Padrón: certificado médico y capacitación <span class="card-code">NUEVO</span></div>
+    <div class="card-sub">Estado de cada manipulador. El mínimo de horas anuales de capacitación es configurable.</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Manipulador</th><th>Certificado médico</th><th>Capacitación (12 meses)</th></tr></thead><tbody id="pp-body"></tbody></table></div>
+    <span class="section-lbl">Registrar certificado o capacitación</span>
+    <datalist id="pp-nombres"></datalist>
+    <div class="form-grid">
+      <div class="field"><label>Nombre completo</label><input type="text" id="pp-nombre" list="pp-nombres" placeholder="Nombre y apellido"></div>
+      <div class="field"><label>Tipo de registro</label><select id="pp-tipo" onchange="ppCambioTipo()"><option value="">Selecciona…</option><option>Certificado médico</option><option>Capacitación</option></select></div>
+      <div class="field"><label>Fecha</label><input type="date" id="pp-fecha"></div>
+      <div class="field"><label>Entidad o N.° del soporte</label><input type="text" id="pp-soporte" placeholder="Quién lo emite o número"></div>
+    </div>
+    <div class="field" id="pp-f-cert" style="display:none"><label>Fecha de vencimiento del certificado</label><input type="date" id="pp-vence"></div>
+    <div class="form-grid" id="pp-f-cap" style="display:none">
+      <div class="field"><label>Tema</label><input type="text" id="pp-tema" placeholder="Ej: Buenas prácticas de manufactura"></div>
+      <div class="field"><label>Horas</label><input type="number" id="pp-horas" min="0.5" step="0.5"></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="ppGuardar()">💾 Guardar</button></div>
+  </div>
+</div>
+
+<!-- ══ EQUIPOS (NUEVO) ══ -->
+<div id="s-equipos" class="section">
+  <div class="card">
+    <div class="card-title">Hoja de vida de equipos <span class="card-code">NUEVO</span></div>
+    <div class="card-sub">Estado de mantenimiento y calibración de cada equipo, calculado con los eventos registrados. Los registros no se editan: cada evento queda como un registro nuevo.</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Equipo</th><th>Mantenimiento</th><th>Calibración</th><th>Último evento</th></tr></thead><tbody id="eq-body"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Registrar evento de un equipo</div>
+    <div class="card-sub">Todos los datos del tipo de evento elegido son obligatorios.</div>
+    <div class="form-grid">
+      <div class="field"><label>Equipo</label><select id="eq-equipo"><option value="">Selecciona…</option></select></div>
+      <div class="field"><label>Tipo de evento</label>
+        <select id="eq-tipo" onchange="eqCambioTipo()"><option value="">Selecciona…</option><option>Alta en servicio</option><option>Mantenimiento preventivo</option><option>Mantenimiento correctivo</option><option>Calibración</option><option>Baja</option></select>
+      </div>
+      <div class="field"><label>Fecha del evento</label><input type="date" id="eq-fecha"></div>
+      <div class="field"><label>Quién lo realizó (persona o proveedor)</label><input type="text" id="eq-resp" placeholder="Nombre o empresa"></div>
+    </div>
+    <div class="field" id="eq-f-marca" style="display:none"><label>Marca / modelo / serie</label><input type="text" id="eq-marca" placeholder="Ej: marca, modelo y N.° de serie"></div>
+    <div class="field"><label>Descripción del trabajo realizado</label><textarea id="eq-desc" placeholder="Qué se revisó, qué falla había, repuestos usados..."></textarea></div>
+    <div class="field" id="eq-f-prox" style="display:none"><label>Fecha del próximo evento</label><input type="date" id="eq-prox"></div>
+    <div class="form-grid" id="eq-f-cal" style="display:none">
+      <div class="field"><label>N.° de certificado</label><input type="text" id="eq-cert"></div>
+      <div class="field"><label>Laboratorio o ente calibrador</label><input type="text" id="eq-lab"></div>
+      <div class="field"><label>Resultado</label><select id="eq-resultado"><option value="">Selecciona…</option><option>Dentro de lo aceptable</option><option>Fuera de lo aceptable</option></select></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="eqGuardar()">💾 Guardar evento</button></div>
+  </div>
+</div>
+
+<!-- ══ PROVEEDORES ══ -->
+<div id="s-proveedores" class="section">
+  <div class="card">
+    <div class="card-title">Control de Proveedores</div>
+    <div class="card-sub">Evaluación de proveedores de leche cruda, insumos dulcería y materiales de empaque</div>
+    <div class="form-grid">
+      <div class="field"><label>Proveedor</label><input type="text" id="pr-nombre" placeholder="Nombre o empresa"></div>
+      <div class="field"><label>NIT / Cédula</label><input type="text" id="pr-nit" placeholder="XXX.XXX.XXX-X"></div>
+      <div class="field"><label>Tipo de insumo</label>
+        <select id="pr-tipo">
+          <option>Leche cruda</option>
+          <option>Leche pasteurizada</option>
+          <option>Azúcar / panela</option>
+          <option>Frutas y pulpas</option>
+          <option>Gelatina / espesantes</option>
+          <option>Esencias y colorantes</option>
+          <option>Material de empaque</option>
+          <option>Insumos de limpieza</option>
+          <option>Otros insumos</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha de evaluación</label><input type="date" id="pr-fecha"></div>
+    </div>
+    <div class="check-grid" id="chk-proveedores">
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Registro INVIMA vigente</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Certificado BPM vigente</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Análisis microbiológico leche cruda</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Transporte en condiciones adecuadas</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Fichas técnicas de insumos completas</span></label>
+      <label class="chk"><input type="checkbox" onchange="tgl(this)"><span>Trazabilidad documentada</span></label>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Calificación (0–100)</label><input type="number" id="pr-cal" min="0" max="100" placeholder="85"></div>
+      <div class="field"><label>Estado</label><select id="pr-estado"><option>✅ Aprobado</option><option>⚠️ Condicional</option><option>❌ No aprobado</option></select></div>
+    </div>
+    <div class="field"><label>Observaciones y acciones de mejora</label><textarea id="pr-obs" placeholder="Hallazgos, compromisos del proveedor, fecha de seguimiento..."></textarea></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="provGuardar()">💾 Guardar evaluación</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TEMPERATURAS ══ -->
+<div id="s-temperaturas" class="section">
+  <div class="card">
+    <div class="card-title">Control de Temperaturas</div>
+    <div class="card-sub">El estado se calcula solo con el valor medido. Todos los datos son obligatorios: si falta alguno, el registro no se guarda.</div>
+    <div class="form-grid">
+      <div class="field"><label>Fecha del evento</label><input type="date" id="t-fecha"></div>
+      <div class="field"><label>Turno</label><select id="t-turno"><option value="">Selecciona…</option><option>Mañana (8am–3pm)</option><option>Tarde (12pm–7pm)</option></select></div>
+      <div class="field"><label>Responsable</label><input type="text" id="t-resp" placeholder="Nombre del operario"></div>
+    </div>
+
+    <span class="section-lbl">Equipos de refrigeración (°C)</span>
+    <div class="tbl-wrap">
+      <table id="tbl-equipos-frio"><thead><tr><th>Equipo</th><th>Temp. medida</th><th>Rango permitido</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Cuarto frío</td><td><input class="tbl-input" type="number" step="0.1" id="te-0" oninput="tempRefrescar()"></td><td><span class="badge-freq">0 – 4 °C</span></td><td><span id="ts-0" class="badge b-warn">—</span></td></tr>
+        <tr><td>Nevera de insumos</td><td><input class="tbl-input" type="number" step="0.1" id="te-1" oninput="tempRefrescar()"></td><td><span class="badge-freq">0 – 4 °C</span></td><td><span id="ts-1" class="badge b-warn">—</span></td></tr>
+        <tr><td>Nevera auxiliar</td><td><input class="tbl-input" type="number" step="0.1" id="te-2" oninput="tempRefrescar()"></td><td><span class="badge-freq">0 – 4 °C</span></td><td><span id="ts-2" class="badge b-warn">—</span></td></tr>
+        <tr><td>Congelador pan</td><td><input class="tbl-input" type="number" step="0.1" id="te-3" oninput="tempRefrescar()"></td><td><span class="badge-freq">≤ −18 °C</span></td><td><span id="ts-3" class="badge b-warn">—</span></td></tr>
+        <tr><td>Vehículo de despacho<br><label style="font-size:11px;color:var(--texto-sec)"><input type="checkbox" id="te-na" onchange="tempRefrescar()"> Sin despacho en este turno</label></td><td><input class="tbl-input" type="number" step="0.1" id="te-4" oninput="tempRefrescar()"></td><td><span class="badge-freq">≤ 4 °C</span></td><td><span id="ts-4" class="badge b-warn">—</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="hint" style="margin-top:6px">Límite del congelador por confirmar con calidad. Un valor fuera de −40 a 40 °C se rechaza como imposible.</div>
+
+    <div class="field" style="margin-top:14px"><label>¿Hubo producción en este turno?</label>
+      <select id="t-prod" onchange="tempRefrescar()"><option value="">Selecciona…</option><option>Sí</option><option>No</option></select>
+    </div>
+
+    <div id="t-proceso" style="display:none">
+      <div class="alerta alerta-warn">⚠️ <strong>Punto crítico:</strong> la leche cruda debe hervirse hasta alcanzar mínimo 85 °C sostenidos por 15 segundos antes de usarla en el proceso de dulces.</div>
+      <div class="form-grid">
+        <div class="field"><label>N.° de lote de producción</label><input type="text" id="t-lote" placeholder="Código del lote"></div>
+        <div class="field"><label>Producto(s) elaborado(s)</label><input type="text" id="t-producto" placeholder="Ej: Natilla"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Leche en proceso <span class="badge-freq">≥ 85 °C</span></label><input type="number" step="0.1" id="t-leche" oninput="tempRefrescar()"><span id="tp-0" class="badge b-warn">—</span></div>
+        <div class="field"><label>Mezcla cocción dulces <span class="badge-freq">≥ 80 °C</span></label><input type="number" step="0.1" id="t-coccion" oninput="tempRefrescar()"><span id="tp-1" class="badge b-warn">—</span></div>
+        <div class="field"><label>Producto al envasar <span class="badge-freq">≤ 10 °C o ≥ 65 °C</span></label><input type="number" step="0.1" id="t-envasar" oninput="tempRefrescar()"><span id="tp-2" class="badge b-warn">—</span></div>
+      </div>
+    </div>
+
+    <div id="t-correctiva" style="display:none">
+      <div class="alerta alerta-warn">⚠️ <strong>Hay valores fuera de rango.</strong> La acción correctiva es obligatoria para guardar. El destino del producto lo decide calidad o el asesor sanitario.</div>
+      <div class="form-grid">
+        <div class="field"><label>Acción tomada</label>
+          <select id="t-accion"><option value="">Selecciona…</option><option>Revisar sello y puerta del equipo</option><option>Re-medir en 30 minutos</option><option>Trasladar producto a otro equipo</option><option>Llamar a mantenimiento</option><option>Retener producto para decisión de calidad</option><option>Repetir el proceso térmico</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Detalle de la acción correctiva (mínimo 10 caracteres)</label><textarea id="t-accion-det" placeholder="Qué se hizo, con qué producto, quién lo decidió..."></textarea></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="guardarTemp()">💾 Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HISTORIAL ══ -->
+<div id="s-historial" class="section">
+  <div class="card">
+    <div class="card-title">Historial de Registros</div>
+    <div class="card-sub">Consulta cualquier día pasado · Filtra por programa o fecha · Listo para auditoría INVIMA</div>
+    <div class="filtros">
+      <div class="field"><label>Desde</label><input type="date" id="f-desde"></div>
+      <div class="field"><label>Hasta</label><input type="date" id="f-hasta"></div>
+      <div class="field"><label>Programa</label>
+        <select id="f-prog">
+          <option value="">Todos los programas</option>
+          <option>Limpieza y Desinfección</option>
+          <option>Preparación de Desinfectante</option>
+          <option>Inspección de Limpieza y Desinfección</option>
+          <option>Lavado de Manos</option>
+          <option>Limpieza de Materias Primas y Equipos</option>
+          <option>Limpieza Profunda</option>
+          <option>Lavado de Canastas</option>
+          <option>Equipos: Hoja de vida</option>
+          <option>Personal: Padrón</option>
+          <option>Avistamiento de Plagas</option>
+          <option>Aplicación de Producto y Dispositivos</option>
+          <option>Visita del Proveedor MIP</option>
+          <option>Control de Plagas</option>
+          <option>Registro de Cloro y pH</option>
+          <option>Limpieza de Tanques de Agua</option>
+          <option>Análisis Fisicoquímico del Agua</option>
+          <option>Calidad del Agua</option>
+          <option>Recolección de Residuos Sólidos y Líquidos</option>
+          <option>Manejo de Residuos</option>
+          <option>Higiene del Personal</option>
+          <option>Control de Proveedores</option>
+          <option>Control de Temperaturas</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <button class="btn btn-primary" onclick="buscarHistorial()">🔍 Buscar</button>
+        <button class="btn btn-outline" onclick="exportarCSV()">⬇️ CSV</button>
+      </div>
+    </div>
+    <div id="hist-loading" style="display:none;text-align:center;padding:2rem;color:var(--texto-sec);font-size:13px">Consultando registros...</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Consecutivo</th><th>Fecha</th><th>Programa</th><th>Área / Detalle</th><th>Responsable</th><th>Estado</th><th>Detalle</th></tr></thead>
+        <tbody id="hist-body"><tr><td colspan="7" class="hist-empty">Configure Supabase para ver el historial, o guarde registros para verlos aquí.</td></tr></tbody>
+      </table>
+    </div>
+    <div id="hist-count" style="font-size:11px;color:var(--texto-sec);margin-top:8px"></div>
+  </div>
+</div>
+
+</main>
+<script>
+// ── LOGO INCRUSTADO ──
+const LOGO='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';
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('logo-img').src='data:image/jpeg;base64,'+LOGO;
+});
+
+// ── SUPABASE ──
+let sb=null, registrosLocales=[], consecs={};
+function initSB(){
+  const url=localStorage.getItem('sb_url'),key=localStorage.getItem('sb_key');
+  if(url&&key){try{sb=supabase.createClient(url,key);cargarKPIs();enviarCola();}catch(e){}}
+}
+function abrirConfig(){document.getElementById('modal-config').classList.add('show');}
+function cerrarModal(){document.getElementById('modal-config').classList.remove('show');}
+function guardarConfig(){
+  const url=document.getElementById('cfg-url').value.trim(),key=document.getElementById('cfg-key').value.trim();
+  if(!url||!key){toast('Ingresa URL y clave',true);return;}
+  localStorage.setItem('sb_url',url);localStorage.setItem('sb_key',key);
+  sb=supabase.createClient(url,key);cerrarModal();toast('✓ Supabase conectado');cargarKPIs();enviarCola();
+}
+function copiarSQL(){navigator.clipboard.writeText(document.getElementById('sql-copy').textContent).then(()=>toast('SQL copiado'));}
+
+// ── UTILS ──
+function v(id){return document.getElementById(id)?.value||'';}
+function tgl(el){el.closest('.chk').classList.toggle('checked',el.checked);}
+let _toastT=null;
+function toast(msg,err=false,ms=3200){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=err?'#A32D2D':'#0E7C86';
+  t.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove('show'),ms);
+}
+function show(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+sec).classList.add('active');
+  document.querySelector(`[data-sec="${sec}"]`).classList.add('active');
+  if(sec==='historial')buscarHistorial();
+  if(sec==='equipos')eqRender();
+  if(sec==='personal')ppRender();
+}
+
+// ── ÁREA SELECTOR ──
+function selArea(btn, nombre){
+  document.querySelectorAll('.area-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('l-area').value=nombre;
+}
+function limpiarFormLimpieza(){
+  document.querySelectorAll('.area-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('l-area').value='';
+  document.getElementById('l-resp').value='';
+  document.getElementById('l-ppm').value='';
+  document.getElementById('l-tiempo').value='';
+  document.getElementById('l-obs').value='';
+  document.querySelectorAll('#chk-limpieza .chk').forEach(c=>{
+    c.classList.remove('checked');c.querySelector('input').checked=false;
+  });
+  toast('Formulario listo para la siguiente zona');
+}
+
+// ── CONFIGURACIÓN DE LA SEDE ──
+const SEDE={
+  nombre:'Valle',zona:'America/Bogota',
+  maxDiasAtraso:3,              // días máximos hacia atrás para un registro tardío (con motivo)
+  toleranciaPpm:0.25,           // ±% sobre el ppm esperado cuando la ficha da un valor único. Definir con la ficha técnica del proveedor.
+  cloro:{min:0.3,max:2.0},      // mg/L de cloro residual libre. Verificar contra la Res. 2115/2007.
+  horasCapacitacion:10,         // horas mínimas al año por manipulador
+  diasAlerta:30                 // días de anticipación para alertar vencimientos
+};
+const EQUIPOS_LISTA=[
+  {n:'Estufa 1'},{n:'Estufa 2'},{n:'Estufa 3'},{n:'Estufa 4'},{n:'Horno'},{n:'Microondas'},{n:'Mojadora'},{n:'Batidora'},{n:'Procesador'},
+  {n:'Empacadora al vacío'},{n:'Cuarto frío'},{n:'Refrigerador 1'},{n:'Refrigerador 2'},{n:'Refrigerador 3'},{n:'Congelador 1'},
+  {n:'Báscula proveedores',mide:true},{n:'Gramera 1',mide:true},{n:'Gramera 2',mide:true},{n:'Termómetro de mano',mide:true},{n:'Medidor de cloro y pH',mide:true},
+  {n:'Lavadero de canastas'}
+];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function hoyLocal(){return new Date().toLocaleDateString('en-CA',{timeZone:SEDE.zona});}
+function diasEntre(a,b){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);}
+function sumarDias(f,n){return new Date(Date.parse(f+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);}
+
+// ── VALIDACIÓN: nada se guarda si falta un dato ──
+let _motivoTardio='',_tardioFn='';
+function _vacio(x){x=String(x==null?'':x).trim();return x===''||x.charAt(0)==='—';}
+function validar(spec,fechaId,fnName){
+  document.querySelectorAll('.campo-err').forEach(e=>e.classList.remove('campo-err'));
+  const faltan=[],invalidos=[];
+  const marca=el=>{if(el)(el.closest('.field')||el).classList.add('campo-err');};
+  (spec||[]).forEach(s=>{
+    if(!Array.isArray(s)){
+      if(s.chk){if(!document.querySelector('#'+s.chk+' input:checked')){faltan.push(s.label);marca(document.getElementById(s.chk));}}
+      else if(s.ok===false){faltan.push(s.label);if(s.el)marca(document.getElementById(s.el));}
+      return;
+    }
+    const id=s[0],label=s[1],min=s[2],max=s[3],el=document.getElementById(id),val=el?el.value:'';
+    if(_vacio(val)){faltan.push(label);marca(el);return;}
+    if(min!==undefined){
+      const n=parseFloat(String(val).replace(',','.'));
+      if(isNaN(n)||n<min||n>max){invalidos.push(label+': '+val+' fuera del rango posible ('+min+' a '+max+')');marca(el);}
+    }
+  });
+  if(fechaId){
+    const f=v(fechaId),hoy=hoyLocal(),el=document.getElementById(fechaId);
+    if(!f){faltan.push('Fecha');marca(el);}
+    else if(f>hoy){invalidos.push('La fecha no puede ser futura');marca(el);}
+    else if(diasEntre(hoy,f)>SEDE.maxDiasAtraso){invalidos.push('La fecha tiene más de '+SEDE.maxDiasAtraso+' días de atraso');marca(el);}
+  }
+  if(faltan.length||invalidos.length){
+    toast('No se guardó. '+(faltan.length?'Falta: '+faltan.join(', ')+'. ':'')+invalidos.join('. '),true,7000);
+    const p=document.querySelector('.campo-err');if(p)p.scrollIntoView({block:'center',behavior:'smooth'});
+    return false;
+  }
+  if(fechaId&&v(fechaId)<hoyLocal()&&!_motivoTardio){pedirMotivoTardio(fnName,v(fechaId));return false;}
+  return true;
+}
+function pedirMotivoTardio(fn,f){
+  _tardioFn=fn;
+  document.getElementById('tardio-info').textContent='La fecha del evento ('+f+') es anterior a hoy ('+hoyLocal()+'). Quedará marcado como registro tardío.';
+  document.getElementById('tardio-motivo').value='';
+  document.getElementById('modal-tardio').classList.add('show');
+}
+function cerrarTardio(){document.getElementById('modal-tardio').classList.remove('show');_tardioFn='';}
+function confirmarTardio(){
+  const m=document.getElementById('tardio-motivo').value.trim();
+  if(m.length<8){toast('Escribe el motivo (mínimo 8 caracteres)',true);return;}
+  _motivoTardio=m;const fn=_tardioFn;
+  document.getElementById('modal-tardio').classList.remove('show');_tardioFn='';
+  if(fn&&typeof window[fn]==='function')window[fn]();
+  _motivoTardio='';
+}
+// Concentración de desinfectante: rango de LYD_RANGOS ("200-400 ppm") o valor único ± tolerancia de la sede
+function ppmConforme(prod,uso,med){
+  const r=(LYD_RANGOS[prod]&&LYD_RANGOS[prod][uso])||'';
+  let m=r.match(/(\d+)\s*-\s*(\d+)/);
+  if(m)return med>=+m[1]&&med<=+m[2];
+  const n=parseFloat(r);
+  if(!n)return true;
+  return med>=n*(1-SEDE.toleranciaPpm)&&med<=n*(1+SEDE.toleranciaPpm);
+}
+
+// ── GUARDAR: cola local + envío a la base (consecutivo y hora los asigna el servidor) ──
+const COLA_KEY='sc_valle_cola',RECH_KEY='sc_valle_rechazados';
+function leerCola(){try{return JSON.parse(localStorage.getItem(COLA_KEY)||'[]');}catch(e){return [];}}
+function escribirCola(c){try{localStorage.setItem(COLA_KEY,JSON.stringify(c));}catch(e){toast('No se pudo guardar en el dispositivo',true);}actualizarPendientes();}
+function actualizarPendientes(){
+  const n=leerCola().length,b=document.getElementById('badge-pend');
+  if(!b)return;b.style.display=n?'inline-block':'none';b.textContent=n+' sin enviar';
+}
+function _uuid(){return(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('c'+Date.now()+Math.random().toString(16).slice(2));}
+function guardar(programa,datos,obs,fechaInput,estadoOverride){
+  const fecha=fechaInput||hoyLocal();
+  const reg={id_cliente:_uuid(),fecha,programa,
+    area:datos.area||datos.tipo||datos.punto||datos.turno||'',
+    responsable:datos.responsable||datos.supervisor||'',
+    datos,observaciones:obs||'',estado:estadoOverride||'Conforme',
+    motivo_tardio:fecha<hoyLocal()?(_motivoTardio||null):null};
+  _motivoTardio='';
+  const cola=leerCola();cola.push(reg);escribirCola(cola);
+  registrosLocales.unshift(Object.assign({},reg,{consecutivo:'(pendiente de envío)',created_at:new Date().toISOString()}));
+  actualizarKPIs();
+  if(!sb)toast('Guardado en este dispositivo. Conecta la base de datos para enviarlo.',true,5000);
+  enviarCola();
+  return true;
+}
+let _enviando=false;
+async function enviarCola(){
+  if(_enviando||!sb)return;
+  _enviando=true;
+  try{
+    let cola=leerCola();
+    while(cola.length){
+      const reg=cola[0];
+      const{data,error}=await sb.from('registros').insert([reg]).select('consecutivo').single();
+      if(error&&error.code!=='23505'){
+        if(error.code==='P0001'){
+          const rech=JSON.parse(localStorage.getItem(RECH_KEY)||'[]');rech.push({reg,error:error.message});
+          localStorage.setItem(RECH_KEY,JSON.stringify(rech));
+          toast('Rechazado por la base: '+error.message,true,9000);
+        }else throw error;
+      }else if(data){toast('✓ '+data.consecutivo+' guardado');}
+      cola=leerCola().filter(r=>r.id_cliente!==reg.id_cliente);escribirCola(cola);
+    }
+  }catch(e){toast('Sin conexión con la base: los registros quedan en cola y se reenvían solos',true,5000);}
+  finally{_enviando=false;cargarKPIs();}
+}
+window.addEventListener('online',enviarCola);
+setInterval(enviarCola,30000);
+
+// ── Helper genérico: lee un check-grid y devuelve [{actividad, realizada}] ──
+function leerChecklist(contenedorId){
+  return Array.from(document.querySelectorAll('#'+contenedorId+' .chk')).map(c=>({
+    actividad:c.querySelector('span').textContent,
+    realizada:c.querySelector('input').checked
+  }));
+}
+
+function guardarLimpieza(){
+  const area=v('l-area');
+  if(!validar([['l-area','Zona (toca una zona arriba)'],['l-turno','Turno'],['l-resp','Responsable'],['l-desinfectante','Desinfectante'],
+    ['l-ppm','Concentración (ppm)',1,5000],['l-tiempo','Tiempo de contacto (min)',1,240],{chk:'chk-limpieza',label:'Al menos una actividad realizada'}],'l-fecha','guardarLimpieza'))return;
+  const ppm=parseFloat(v('l-ppm')),hipo=v('l-desinfectante')==='Hipoclorito de sodio';
+  const estado=(hipo&&(ppm<200||ppm>500))?'No conforme':'Conforme';
+  guardar('Limpieza y Desinfección',{
+    area,responsable:v('l-resp'),turno:v('l-turno'),
+    desinfectante:v('l-desinfectante'),ppm:v('l-ppm'),tiempo:v('l-tiempo'),
+    actividades:leerChecklist('chk-limpieza')
+  },v('l-obs'),v('l-fecha'),estado);
+}
+
+function guardarTemp(){
+  const nc=tempRefrescar();
+  const prod=v('t-prod')==='Sí',na=document.getElementById('te-na').checked;
+  const spec=[['t-turno','Turno'],['t-resp','Responsable'],['t-prod','¿Hubo producción en este turno?']];
+  TEMP_EQ.forEach((e,i)=>{if(e.na&&na)return;spec.push(['te-'+i,'Temperatura de '+e.n,-40,40]);});
+  if(prod){spec.push(['t-lote','N.° de lote'],['t-producto','Producto elaborado']);TEMP_PROC.forEach(p=>spec.push([p.id,p.n,0,150]));}
+  if(nc){
+    spec.push(['t-accion','Acción correctiva'],['t-accion-det','Detalle de la acción correctiva']);
+    if(v('t-accion-det').trim().length>0&&v('t-accion-det').trim().length<10)spec.push({ok:false,label:'Detalle de la acción (mínimo 10 caracteres)',el:'t-accion-det'});
+  }
+  if(!validar(spec,'t-fecha','guardarTemp'))return;
+  const equipos=TEMP_EQ.map((e,i)=>{
+    const s=tempEstadoEq(i);
+    return{equipo:e.n,temperatura:s==='na'?'':v('te-'+i),limite:e.lim,estado:s==='ok'?'Conforme':(s==='na'?'No aplica':'No conforme')};
+  });
+  const procEstado=prod?TEMP_PROC.map((p,i)=>tempEstadoProc(i)):[];
+  guardar('Control de Temperaturas',{
+    responsable:v('t-resp'),turno:v('t-turno'),produccion:v('t-prod'),
+    lote:prod?v('t-lote'):'',producto:prod?v('t-producto'):'',
+    leche:prod?v('t-leche'):'',coccion:prod?v('t-coccion'):'',envasar:prod?v('t-envasar'):'',
+    estadoProducto:prod?(procEstado.every(s=>s==='ok')?'Conforme':'No conforme'):'Sin producción',
+    equipos,accionCorrectiva:nc?{accion:v('t-accion'),detalle:v('t-accion-det')}:null
+  },nc?(v('t-accion')+': '+v('t-accion-det')):'',v('t-fecha'),nc?'No conforme':'Conforme');
+  ['te-0','te-1','te-2','te-3','te-4','t-lote','t-producto','t-leche','t-coccion','t-envasar','t-accion-det'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('t-accion').value='';document.getElementById('t-prod').value='';document.getElementById('te-na').checked=false;
+  tempRefrescar();
+}
+
+// ── TEMPERATURAS: estado calculado con el valor medido ──
+const TEMP_EQ=[
+  {n:'Cuarto frío',min:0,max:4,lim:'0 – 4 °C'},
+  {n:'Nevera de insumos',min:0,max:4,lim:'0 – 4 °C'},
+  {n:'Nevera auxiliar',min:0,max:4,lim:'0 – 4 °C'},
+  {n:'Congelador pan',min:-40,max:-18,lim:'≤ −18 °C (límite por confirmar)'},
+  {n:'Vehículo de despacho',min:-40,max:4,lim:'≤ 4 °C',na:true}
+];
+const TEMP_PROC=[
+  {id:'t-leche',n:'Leche en proceso',ok:x=>x>=85,lim:'≥ 85 °C sostenidos 15 s'},
+  {id:'t-coccion',n:'Mezcla cocción dulces',ok:x=>x>=80,lim:'≥ 80 °C'},
+  {id:'t-envasar',n:'Producto al envasar',ok:x=>x<=10||x>=65,lim:'≤ 10 °C o ≥ 65 °C'}
+];
+const _TXT={ok:['Conforme','b-ok'],bad:['No conforme','b-bad'],imposible:['Valor imposible','b-bad'],vacio:['—','b-warn'],na:['No aplica','b-warn']};
+function _num(id){const t=v(id).replace(',','.').trim();return t===''?NaN:parseFloat(t);}
+function tempEstadoEq(i){
+  const e=TEMP_EQ[i];
+  if(e.na&&document.getElementById('te-na').checked)return'na';
+  const x=_num('te-'+i);
+  if(isNaN(x))return'vacio';
+  if(x<-40||x>40)return'imposible';
+  return(x>=e.min&&x<=e.max)?'ok':'bad';
+}
+function tempEstadoProc(i){
+  const p=TEMP_PROC[i],x=_num(p.id);
+  if(isNaN(x))return'vacio';
+  if(x<0||x>150)return'imposible';
+  return p.ok(x)?'ok':'bad';
+}
+function tempRefrescar(){
+  let nc=false;
+  TEMP_EQ.forEach((e,i)=>{
+    const s=tempEstadoEq(i),el=document.getElementById('ts-'+i);
+    el.className='badge '+_TXT[s][1];el.textContent=_TXT[s][0];if(s==='bad')nc=true;
+  });
+  const prod=v('t-prod')==='Sí';
+  document.getElementById('t-proceso').style.display=prod?'block':'none';
+  if(prod)TEMP_PROC.forEach((p,i)=>{
+    const s=tempEstadoProc(i),el=document.getElementById('tp-'+i);
+    el.className='badge '+_TXT[s][1];el.textContent=_TXT[s][0];if(s==='bad')nc=true;
+  });
+  document.getElementById('t-correctiva').style.display=nc?'block':'none';
+  return nc;
+}
+
+// ── HIGIENE DEL PERSONAL ──
+function personalGuardar(){
+  const supervisor=v('pe-sup');
+  if(!validar([['pe-sup','Supervisor'],['pe-turno','Turno'],
+    {ok:Array.from(document.querySelectorAll('#tbl-operarios tbody tr')).some(tr=>tr.querySelector('input').value.trim()),label:'Al menos un operario con nombre'}],'pe-fecha','personalGuardar'))return;
+  const operarios=Array.from(document.querySelectorAll('#tbl-operarios tbody tr')).map(tr=>{
+    const nombre=tr.querySelector('input').value;
+    const selects=tr.querySelectorAll('select');
+    return{
+      nombre:nombre||'(sin nombre)',uniforme:selects[0].value,tapabocas:selects[1].value,
+      cofia:selects[2].value,unasJoyeria:selects[3].value,sinLesiones:selects[4].value,carnetSalud:selects[5].value
+    };
+  }).filter(o=>o.nombre!=='(sin nombre)');
+  const capacitaciones=leerChecklist('chk-capacitaciones');
+  const hayNoConforme=operarios.some(o=>[o.uniforme,o.tapabocas,o.cofia,o.unasJoyeria,o.sinLesiones].includes('✗')||o.carnetSalud==='Vencido');
+  guardar('Higiene del Personal',{
+    area:v('pe-turno'),responsable:supervisor,turno:v('pe-turno'),operarios,capacitaciones
+  },v('pe-obs'),v('pe-fecha'),hayNoConforme?'No conforme':'Conforme');
+}
+
+// ── CONTROL DE PROVEEDORES ──
+function provGuardar(){
+  const proveedor=v('pr-nombre');
+  if(!validar([['pr-nombre','Proveedor'],['pr-nit','NIT'],['pr-tipo','Tipo de proveedor'],['pr-cal','Calificación',0,100],['pr-estado','Estado']],'pr-fecha','provGuardar'))return;
+  guardar('Control de Proveedores',{
+    area:v('pr-tipo'),responsable:proveedor,proveedor,nit:v('pr-nit'),tipo:v('pr-tipo'),
+    calificacion:v('pr-cal'),verificacion:leerChecklist('chk-proveedores')
+  },v('pr-obs'),v('pr-fecha'),v('pr-estado').includes('❌')?'No conforme':(v('pr-estado').includes('⚠️')?'Condicional':'Conforme'));
+}
+
+// ── RESIDUOS: VERIFICACIÓN DEL ÁREA ──
+function resGuardarVerificacion(){
+  const resp=v('vr-resp');
+  if(!validar([['vr-resp','Responsable'],['vr-turno','Turno'],{chk:'chk-verif-residuos',label:'Al menos un punto verificado'}],'vr-fecha','resGuardarVerificacion'))return;
+  guardar('Manejo de Residuos',{
+    area:v('vr-turno'),responsable:resp,turno:v('vr-turno'),verificacion:leerChecklist('chk-verif-residuos')
+  },v('vr-obs'),v('vr-fecha'));
+}
+
+// ── AGUA: ANÁLISIS FISICOQUÍMICO ──
+function aguaGuardarAnalisis(){
+  if(!validar([['an-punto','Punto de muestreo'],['an-turb','Turbidez (UNT)',0,100],['an-temp','Temperatura (°C)',0,60],['an-micro','Resultado microbiológico'],['an-lab','Laboratorio acreditado']],'an-fecha','aguaGuardarAnalisis'))return;
+  guardar('Análisis Fisicoquímico del Agua',{
+    area:v('an-punto'),punto:v('an-punto'),turbidez:v('an-turb'),temperatura:v('an-temp'),
+    microbiologico:v('an-micro'),laboratorio:v('an-lab'),verificacion:leerChecklist('chk-analisis-agua')
+  },v('an-obs'),v('an-fecha'),v('an-micro').includes('No apto')?'No conforme':'Conforme');
+}
+
+// ── KPIs ──
+function actualizarKPIs(){
+  const hoy=hoyLocal();
+  document.getElementById('k-hoy').textContent=registrosLocales.filter(r=>r.fecha===hoy).length;
+  document.getElementById('k-mes').textContent=registrosLocales.filter(r=>r.fecha?.startsWith(hoy.slice(0,7))).length;
+  if(registrosLocales[0])document.getElementById('k-consec').textContent=registrosLocales[0].consecutivo;
+}
+async function cargarKPIs(){
+  if(!sb)return;
+  const hoy=hoyLocal();
+  try{
+    const{data}=await sb.from('registros').select('consecutivo,fecha').gte('fecha',hoy.slice(0,7)+'-01').order('created_at',{ascending:false});
+    if(data){
+      document.getElementById('k-hoy').textContent=data.filter(r=>r.fecha===hoy).length;
+      document.getElementById('k-mes').textContent=data.length;
+      if(data[0])document.getElementById('k-consec').textContent=data[0].consecutivo;
+    }
+  }catch(e){}
+}
+
+// ── HISTORIAL ──
+async function buscarHistorial(){
+  const desde=v('f-desde'),hasta=v('f-hasta'),prog=v('f-prog');
+  const body=document.getElementById('hist-body'),loading=document.getElementById('hist-loading');
+  if(sb){
+    loading.style.display='block';body.innerHTML='';
+    try{
+      let q=sb.from('registros').select('*').order('fecha',{ascending:false}).order('created_at',{ascending:false}).limit(300);
+      if(desde)q=q.gte('fecha',desde);if(hasta)q=q.lte('fecha',hasta);if(prog)q=q.eq('programa',prog);
+      const{data,error}=await q;loading.style.display='none';
+      if(error)throw error;renderHist(data||[]);
+    }catch(e){loading.style.display='none';body.innerHTML=`<tr><td colspan="6" class="hist-empty">Error: ${e.message}</td></tr>`;}
+  }else{
+    let d=[...registrosLocales];
+    if(prog)d=d.filter(r=>r.programa===prog);
+    if(desde)d=d.filter(r=>r.fecha>=desde);if(hasta)d=d.filter(r=>r.fecha<=hasta);
+    renderHist(d);
+  }
+}
+let historialActual=[];
+function renderHist(datos){
+  const body=document.getElementById('hist-body'),count=document.getElementById('hist-count');
+  historialActual=datos;
+  if(!datos.length){body.innerHTML='<tr><td colspan="7" class="hist-empty">No se encontraron registros.</td></tr>';count.textContent='';return;}
+  body.innerHTML=datos.map((r,i)=>`<tr>
+    <td><span class="consec-num">${r.consecutivo||'—'}</span></td>
+    <td>${r.fecha||'—'}</td><td>${r.programa||'—'}</td>
+    <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.area||'—'}</td>
+    <td>${r.responsable||'—'}</td>
+    <td><span class="badge ${r.estado==='Conforme'?'b-ok':'b-warn'}">${r.estado||'Conforme'}</span></td>
+    <td><button class="btn btn-outline" style="padding:5px 10px;font-size:11px" onclick="verDetalle(${i})">👁️ Ver</button></td>
+  </tr>`).join('');
+  count.textContent=`${datos.length} registro${datos.length!==1?'s':''} encontrado${datos.length!==1?'s':''}`;
+}
+
+// ── FORMATO COMPLETO PARA AUDITORÍA ──
+function formatearEtiqueta(key){
+  return key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()).replace(/_/g,' ').trim();
+}
+function renderValorDetalle(key,val){
+  if(key==='firma'){
+    return val?`<div class="det-firma"><span class="det-field k">Firma</span><img src="${val}" alt="Firma"></div>`:'';
+  }
+  if(Array.isArray(val)&&val.length&&typeof val[0]==='object'){
+    const cols=Object.keys(val[0]);
+    return `<div class="det-section"><span class="det-section-lbl">${formatearEtiqueta(key)}</span>
+      <table class="det-table"><thead><tr>${cols.map(c=>`<th>${formatearEtiqueta(c)}</th>`).join('')}</tr></thead>
+      <tbody>${val.map(item=>`<tr>${cols.map(c=>{
+        let v=item[c];
+        if(typeof v==='boolean')v=v?'✓ Sí':'✗ No';
+        return `<td>${v??'—'}</td>`;
+      }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  if(Array.isArray(val)){
+    return `<div class="det-field"><span class="k">${formatearEtiqueta(key)}</span><span class="val">${val.length?val.join(', '):'—'}</span></div>`;
+  }
+  if(typeof val==='object'&&val!==null){
+    return `<div class="det-section"><span class="det-section-lbl">${formatearEtiqueta(key)}</span><div class="det-grid">
+      ${Object.entries(val).filter(([k])=>k!=='firma').map(([k,v])=>`<div class="det-field"><span class="k">${formatearEtiqueta(k)}</span><span class="val">${v||'—'}</span></div>`).join('')}
+      </div>${val.firma?renderValorDetalle('firma',val.firma):''}</div>`;
+  }
+  if(typeof val==='boolean')val=val?'✓ Sí':'✗ No';
+  return `<div class="det-field"><span class="k">${formatearEtiqueta(key)}</span><span class="val">${val===''||val==null?'—':val}</span></div>`;
+}
+function verDetalle(i){
+  const r=historialActual[i];
+  const datos=r.datos||{};
+  const camposSimples=[],camposComplejos=[];
+  Object.entries(datos).forEach(([k,v])=>{
+    if((Array.isArray(v)&&v.length&&typeof v[0]==='object')||(typeof v==='object'&&v!==null&&!Array.isArray(v))){
+      camposComplejos.push(renderValorDetalle(k,v));
+    }else if(k!=='area'&&k!=='responsable'){
+      camposSimples.push(renderValorDetalle(k,v));
+    }
+  });
+  document.getElementById('detalle-body').innerHTML=`
+    <div class="det-head">
+      <h2>${r.programa||'Registro'}</h2>
+      <div class="det-meta">
+        <span><b>Consecutivo:</b> ${r.consecutivo||'—'}</span>
+        <span><b>Fecha:</b> ${r.fecha||'—'}</span>
+        <span><b>Área/Detalle:</b> ${r.area||'—'}</span>
+        <span><b>Responsable:</b> ${r.responsable||'—'}</span>
+        <span><b>Estado:</b> ${r.estado||'Conforme'}</span>
+      </div>
+    </div>
+    <div class="det-section"><span class="det-section-lbl">Información registrada</span><div class="det-grid">${camposSimples.join('')}</div></div>
+    ${camposComplejos.join('')}
+    ${r.observaciones?`<div class="det-section"><span class="det-section-lbl">Observaciones</span><div class="det-field" style="border:none"><span class="val">${r.observaciones}</span></div></div>`:''}
+  `;
+  document.getElementById('modal-detalle').classList.add('show');
+}
+function cerrarDetalle(){document.getElementById('modal-detalle').classList.remove('show');}
+function imprimirDetalle(){window.print();}
+
+function exportarCSV(){
+  if(!historialActual.length){toast('Sin datos para exportar',true);return;}
+  const filas=historialActual.map(r=>{
+    const detalle=Object.entries(r.datos||{}).filter(([k])=>k!=='firma').map(([k,val])=>{
+      let txt;
+      if(Array.isArray(val)){
+        txt=val.map(it=>typeof it==='object'?Object.entries(it).map(([kk,vv])=>`${kk}=${vv}`).join(' '):it).join(' / ');
+      }else if(typeof val==='object'&&val!==null){
+        txt=Object.entries(val).filter(([kk])=>kk!=='firma').map(([kk,vv])=>`${kk}=${vv}`).join(' | ');
+      }else{
+        txt=val;
+      }
+      return `${formatearEtiqueta(k)}: ${txt}`;
+    }).join(' || ');
+    return [r.consecutivo,r.fecha,r.programa,r.area,r.responsable,r.estado||'Conforme',r.observaciones||'',detalle]
+      .map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',');
+  });
+  const csv=['Consecutivo,Fecha,Programa,Area,Responsable,Estado,Observaciones,Detalle Completo',...filas].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`LVO_SanControl_${hoyLocal()}.csv`;
+  a.click();toast('✓ CSV exportado con detalle completo');
+}
+
+// ══════════════════════════════════════════════════════════════
+// MÓDULO AMPLIADO: LIMPIEZA Y DESINFECCIÓN — subnav + 6 formatos POES
+// ══════════════════════════════════════════════════════════════
+
+// ── SUBNAV ──
+const LYD_TABS=[
+  {id:'zona',label:'📍 Registro por Zona'},
+  {id:'prep',label:'🧪 Preparación Desinfectante'},
+  {id:'insp',label:'🔍 Inspección L&D'},
+  {id:'crono',label:'🗓️ Cronograma'},
+  {id:'manos',label:'🖐️ Lavado de Manos'},
+  {id:'mpeq',label:'📦 Materias Primas y Equipos'},
+  {id:'profunda',label:'🧼 Limpieza Profunda'},
+  {id:'canastas',label:'🧺 Lavado de Canastas'}
+];
+function lydInitSubnav(){
+  document.getElementById('lyd-subnav').innerHTML=LYD_TABS.map((t,i)=>
+    `<button class="pill${i===0?' active':''}" onclick="lydShowSub('${t.id}',this)">${t.label}</button>`).join('');
+}
+function lydShowSub(id,btn){
+  document.querySelectorAll('.lyd-sub').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#lyd-subnav .pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('lyd-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='manos')lydResizeSig('sigManos');
+  if(id==='profunda')lydResizeSig('sigJefatura');
+}
+
+// ── 2. PREPARACIÓN DE DESINFECTANTE (PLD-F01) ──
+const LYD_RANGOS={
+  'Hipoclorito de sodio':{'Superficies de contacto':'200 ppm','Pisos y áreas generales':'500 ppm','Equipos':'200 ppm','Utensilios':'200 ppm','Manos':'50 ppm','Aspersión ambiental':'500 ppm','Materias primas (fruver)':'100 ppm'},
+  'Amonio cuaternario':{'Superficies de contacto':'200-400 ppm','Pisos y áreas generales':'400 ppm','Equipos':'200-400 ppm','Utensilios':'200-400 ppm','Manos':'—','Aspersión ambiental':'400 ppm','Materias primas (fruver)':'—'},
+  'Ácido peracético':{'Superficies de contacto':'80-200 ppm','Pisos y áreas generales':'200 ppm','Equipos':'80-200 ppm','Utensilios':'80-200 ppm','Manos':'—','Aspersión ambiental':'200 ppm','Materias primas (fruver)':'80 ppm'},
+};
+let lydMlManual=false;
+function lydActualizarRango(){
+  const prod=v('pd-producto'),uso=v('pd-uso');
+  document.getElementById('pd-rango').textContent=(LYD_RANGOS[prod]&&LYD_RANGOS[prod][uso])||'Ver ficha técnica';
+  const esHipo=prod==='Hipoclorito de sodio';
+  document.getElementById('pd-ratio-field').style.display=esHipo?'flex':'none';
+  if(!esHipo){
+    lydMlManual=true;
+    document.getElementById('pd-ml-badge').style.display='none';
+    document.getElementById('pd-ml-hint').style.display='none';
+  }else{lydMlManual=false;lydCalcularML();}
+}
+function lydCalcularML(){
+  if(v('pd-producto')!=='Hipoclorito de sodio'||lydMlManual)return;
+  const lt=parseFloat(v('pd-lt'))||0,ratio=parseFloat(v('pd-ratio'))||20,ml=lt*ratio;
+  document.getElementById('pd-ml').value=lt?(Math.round(ml*10)/10):'';
+  document.getElementById('pd-ml-badge').style.display='inline-flex';
+  const hint=document.getElementById('pd-ml-hint');
+  hint.innerHTML=`Calculado: ${ratio} ml × ${lt||0} L · <a href="#" onclick="lydMlEditadoManual();return false;" style="color:var(--verde);font-weight:600">ajustar manualmente</a>`;
+  hint.style.display='inline';
+}
+function lydMlEditadoManual(){
+  lydMlManual=true;
+  document.getElementById('pd-ml-badge').style.display='none';
+  const hint=document.getElementById('pd-ml-hint');
+  hint.innerHTML=`Ajustado manualmente · <a href="#" onclick="lydMlManual=false;lydCalcularML();return false;" style="color:var(--verde);font-weight:600">volver a automático</a>`;
+  hint.style.display='inline';
+}
+function lydToggleCorreccion(){
+  document.getElementById('pd-alerta-corr').style.display=document.getElementById('pd-correccion').checked?'flex':'none';
+}
+function lydGuardarPrep(){
+  const prod=v('pd-producto'),uso=v('pd-uso'),conc=v('pd-conc');
+  if(!validar([['pd-producto','Producto'],['pd-uso','Uso'],['pd-resp1','Responsable de preparación'],['pd-resp2','Responsable de verificación'],
+    ['pd-lt','Litros preparados',0.1,1000],['pd-conc','Concentración medida (ppm)',1,5000]],'pd-fecha','lydGuardarPrep'))return;
+  const rangoTxt=(LYD_RANGOS[prod]&&LYD_RANGOS[prod][uso])||'',esp=parseFloat(rangoTxt)||0,med=parseFloat(conc);
+  const correccion=document.getElementById('pd-correccion').checked;
+  const conforme=ppmConforme(prod,uso,med);
+  const estado=correccion?'Requiere corrección':(conforme?'Conforme':'No conforme');
+  guardar('Preparación de Desinfectante',{
+    area:uso,responsable:v('pd-resp1'),respVerificacion:v('pd-resp2'),
+    producto:prod,uso,litros:v('pd-lt'),ratio:v('pd-ratio'),ml:v('pd-ml'),
+    concentracion:conc,rangoEsperado:rangoTxt,correccion
+  },correccion?'Requiere corrección de la preparación':'',v('pd-fecha'),estado);
+  document.getElementById('pd-conc').value='';
+  document.getElementById('pd-correccion').checked=false;
+  lydToggleCorreccion();
+  lydRenderHoyTabla('pd-body','Preparación de Desinfectante',r=>`<tr>
+    <td>${new Date(r.created_at||Date.now()).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}</td>
+    <td>${r.datos.producto}</td><td>${r.datos.uso}</td><td>${r.datos.concentracion}</td>
+    <td><span class="badge ${r.estado==='Conforme'?'b-ok':'b-warn'}">${r.estado}</span></td></tr>`);
+}
+
+// ── 3. INSPECCIÓN L&D (PLD-F02) ──
+const LYD_ITEMS_INSP=[
+  'Área de recepción de materia prima limpia y ordenada (pisos, paredes, pocetas, estanterías)',
+  'Área de almacenamiento de materia prima limpia y ordenada',
+  'Área de reposo de producto limpia y ordenada',
+  'Área de planta caliente limpia y ordenada',
+  'Área de planta fría limpia y ordenada',
+  'Área de refrigeración de producto terminado limpia y ordenada',
+  'Oficinas limpias y ordenadas (pisos, escritorios y superficies de contacto frecuente)',
+  'Área de lavado de canastas limpia, ordenada y sin acumulación de agua ni residuos',
+  'Baños del personal limpios y ordenados',
+  'Área de basuras y desperdicios limpia, canecas limpias, marcadas, con bolsas y tapadas',
+  'Los residuos sólidos se recolectan y almacenan de acuerdo al programa',
+  'Área externa de planta limpia y ordenada',
+  'Recipientes donde se desechan sobrantes limpios, desinfectados y secos',
+  'Utensilios en buen estado, lavados, desinfectados y secos',
+  'Equipos en buen estado, lavados, sin residuos, desinfectados y secos',
+  'Recipientes y tanques de preparación de detergentes/desinfectantes rotulados y limpios',
+  'No se evidencia presencia de plagas en las áreas de proceso',
+];
+let lydInspEstados=LYD_ITEMS_INSP.map(()=>true);
+function lydRenderInsp(){
+  document.getElementById('insp-list').innerHTML=LYD_ITEMS_INSP.map((txt,i)=>`
+    <div class="insp-item" id="insp-${i}">
+      <span class="num">${i+1}</span><span class="txt">${txt}</span>
+      <div class="seg">
+        <button class="c-on" onclick="lydSetInsp(${i},true)">C</button>
+        <button onclick="lydSetInsp(${i},false)">NC</button>
+      </div>
+    </div>
+    <div class="insp-obs" id="insp-obs-${i}"><textarea id="insp-obs-txt-${i}" placeholder="Observación / acción correctiva"></textarea></div>`).join('');
+  lydActualizarKpiInsp();
+}
+function lydSetInsp(i,conforme){
+  lydInspEstados[i]=conforme;
+  const item=document.getElementById('insp-'+i),seg=item.querySelector('.seg'),obs=document.getElementById('insp-obs-'+i);
+  seg.querySelectorAll('button').forEach(b=>b.classList.remove('c-on','nc-on'));
+  if(conforme){seg.children[0].classList.add('c-on');item.classList.remove('is-nc');obs.classList.remove('show');}
+  else{seg.children[1].classList.add('nc-on');item.classList.add('is-nc');obs.classList.add('show');}
+  lydActualizarKpiInsp();
+}
+function lydActualizarKpiInsp(){
+  const nc=lydInspEstados.filter(e=>!e).length,total=LYD_ITEMS_INSP.length,conf=total-nc;
+  document.getElementById('insp-conf').textContent=conf;
+  document.getElementById('insp-noconf').textContent=nc;
+  document.getElementById('insp-pct').textContent=Math.round(conf/total*100)+'%';
+}
+function lydGuardarInsp(){
+  const persona=v('insp-persona');
+  const spec=[['insp-persona','Persona que inspecciona'],['insp-hora','Hora']];
+  lydInspEstados.forEach((ok,i)=>{if(!ok&&!v('insp-obs-txt-'+i).trim())spec.push({ok:false,label:'Acción correctiva del ítem '+(i+1)+' (no conforme)',el:'insp-obs-txt-'+i});});
+  if(!validar(spec,'insp-fecha','lydGuardarInsp'))return;
+  const items=LYD_ITEMS_INSP.map((txt,i)=>({item:txt,conforme:lydInspEstados[i],obs:v('insp-obs-txt-'+i)}));
+  const nc=lydInspEstados.filter(e=>!e).length;
+  guardar('Inspección de Limpieza y Desinfección',{
+    area:v('insp-frec')+' · '+(LYD_ITEMS_INSP.length-nc)+'/'+LYD_ITEMS_INSP.length+' conformes',
+    responsable:persona,frecuencia:v('insp-frec'),hora:v('insp-hora'),items,
+    conformes:LYD_ITEMS_INSP.length-nc,noConformes:nc
+  },'',v('insp-fecha'),nc>0?'No conforme':'Conforme');
+  lydInspEstados=LYD_ITEMS_INSP.map(()=>true);
+  lydRenderInsp();
+  document.getElementById('insp-persona').value='';
+}
+
+// ── 4. CRONOGRAMA (PLD-F03) ──
+const LYD_ACT_DEFAULT=[
+  {n:'Pisos y paredes',f:'Diaria'},{n:'Puertas y ventanas',f:'Quincenal'},{n:'Techos y lámparas',f:'Trimestral'},
+  {n:'Balanzas y básculas',f:'Diaria'},{n:'Empacadora al vacío',f:'Diaria'},{n:'Batidora',f:'Diaria'},
+  {n:'Mojadora',f:'Diaria'},{n:'Horno',f:'Diaria'},{n:'Procesadora',f:'Diaria'},{n:'Horno microondas',f:'Diaria'},
+  {n:'Mesas de acero inoxidable',f:'Diaria'},{n:'Utensilios de producción',f:'Diaria'},
+  {n:'Trapero, poceta y lavadero',f:'Diaria'},{n:'Estibas',f:'Semanal'},{n:'Canastillas',f:'Semanal'},
+  {n:'Elementos de aseo',f:'Diaria'},{n:'Vehículos',f:'Diaria'},{n:'Cuarto frío',f:'Quincenal'},
+  {n:'Refrigeradores y congeladores',f:'Semanal'},{n:'Bodega de materias primas',f:'Semanal'},
+  {n:'Área de reposo',f:'Diaria'},{n:'Oficinas',f:'Diaria'},{n:'Área de lavado de canastas',f:'Diaria'},{n:'Tanque de agua potable',f:'Trimestral'},
+];
+let lydActividades=JSON.parse(localStorage.getItem('lyd_crono_actividades')||'null')||JSON.parse(JSON.stringify(LYD_ACT_DEFAULT));
+let lydProfunda=JSON.parse(localStorage.getItem('lyd_crono_profunda')||'null')||{n:'LIMPIEZA PROFUNDA (general de planta)',f:'Trimestral'};
+let lydEjecutados=JSON.parse(localStorage.getItem('lyd_crono_ejecutados')||'{}');
+let lydCronoMes=new Date().getMonth(), lydCronoAnio=new Date().getFullYear();
+function lydPersistCrono(){
+  localStorage.setItem('lyd_crono_actividades',JSON.stringify(lydActividades));
+  localStorage.setItem('lyd_crono_profunda',JSON.stringify(lydProfunda));
+  localStorage.setItem('lyd_crono_ejecutados',JSON.stringify(lydEjecutados));
+}
+function lydPad(n){return String(n).padStart(2,'0');}
+function lydEsProgramado(freq,dia,mes){
+  if(freq==='Diaria')return true;
+  if(freq==='Semanal')return dia%7===1;
+  if(freq==='Quincenal')return dia===1||dia===15;
+  if(freq==='Mensual')return dia===1;
+  if(freq==='Bimestral')return dia===1&&(mes%2===0);
+  if(freq==='Trimestral')return dia===1&&(mes%3===0);
+  if(freq==='Semestral')return dia===1&&(mes%6===0);
+  if(freq==='Anual')return dia===1&&mes===0;
+  return false;
+}
+function lydRenderCrono(){
+  const dias=new Date(lydCronoAnio,lydCronoMes+1,0).getDate();
+  const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('crono-mes-label').textContent=meses[lydCronoMes]+' '+lydCronoAnio;
+  let head='<tr><th class="actname">Actividad</th>';
+  for(let d=1;d<=dias;d++)head+=`<th>${d}</th>`;
+  head+='</tr>';
+  let rows='';
+  const todas=[...lydActividades.map((a,i)=>({...a,idx:String(i)})),{...lydProfunda,idx:'p'}];
+  todas.forEach(a=>{
+    const isProf=a.idx==='p';
+    rows+=`<tr class="${isProf?'profunda':''}"><td class="actname">${a.n}<span class="freq-tag">${a.f}</span></td>`;
+    for(let d=1;d<=dias;d++){
+      const prog=lydEsProgramado(a.f,d,lydCronoMes);
+      const dateStr=`${lydCronoAnio}-${lydPad(lydCronoMes+1)}-${lydPad(d)}`;
+      const key=`${a.idx}_${dateStr}`;
+      const done=lydEjecutados[key];
+      const cls=prog?(done?'done':'prog'):'off';
+      rows+=`<td><div class="daycell ${cls}" ${prog?`onclick="lydToggleDia('${key}')"`:''}>${done?'✓':''}</div></td>`;
+    }
+    rows+='</tr>';
+  });
+  document.getElementById('crono-table').innerHTML='<thead>'+head+'</thead><tbody>'+rows+'</tbody>';
+}
+function lydToggleDia(key){lydEjecutados[key]=!lydEjecutados[key];lydPersistCrono();lydRenderCrono();}
+function lydCambiarMes(delta){
+  lydCronoMes+=delta;
+  if(lydCronoMes<0){lydCronoMes=11;lydCronoAnio--;}
+  if(lydCronoMes>11){lydCronoMes=0;lydCronoAnio++;}
+  lydRenderCrono();
+}
+function lydToggleConfig(){document.getElementById('crono-config').classList.toggle('show');lydRenderConfigList();}
+function lydRenderConfigList(){
+  const wrap=document.getElementById('cfg-list');
+  const freqs=['Diaria','Semanal','Quincenal','Mensual','Bimestral','Trimestral','Semestral','Anual'];
+  wrap.innerHTML=lydActividades.map((a,i)=>`
+    <div class="cfg-row">
+      <input type="text" value="${a.n}" onchange="lydActividades[${i}].n=this.value;lydPersistCrono();lydRenderCrono()">
+      <select onchange="lydActividades[${i}].f=this.value;lydPersistCrono();lydRenderCrono()">
+        ${freqs.map(f=>`<option ${a.f===f?'selected':''}>${f}</option>`).join('')}
+      </select>
+      <button onclick="lydActividades.splice(${i},1);lydPersistCrono();lydRenderConfigList();lydRenderCrono()">✕</button>
+    </div>`).join('');
+  wrap.innerHTML+=`
+    <div class="cfg-row" style="margin-top:8px;border-top:2px solid var(--morado-bg);padding-top:10px">
+      <input type="text" value="${lydProfunda.n}" onchange="lydProfunda.n=this.value;lydPersistCrono();lydRenderCrono()" style="font-weight:700;color:var(--morado)">
+      <select onchange="lydProfunda.f=this.value;lydPersistCrono();lydRenderCrono()">
+        ${['Mensual','Bimestral','Trimestral','Semestral','Anual'].map(f=>`<option ${lydProfunda.f===f?'selected':''}>${f}</option>`).join('')}
+      </select>
+    </div>`;
+}
+function lydAgregarActividad(){
+  lydActividades.push({n:'Nueva actividad',f:'Diaria'});
+  lydPersistCrono();lydRenderConfigList();lydRenderCrono();
+}
+
+// ── 5. LAVADO DE MANOS (PLD-F04) ──
+let lydHorasManos=[];
+function lydRegistrarHora(){
+  lydHorasManos.push(new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+  lydRenderChipsManos();
+}
+function lydRenderChipsManos(){
+  const w=document.getElementById('manos-chips');
+  if(!lydHorasManos.length){w.innerHTML='<span style="font-size:12px;color:var(--texto-sec)">Sin horas registradas todavía.</span>';return;}
+  w.innerHTML=lydHorasManos.map((h,i)=>`<span class="chip">${h}<button onclick="lydHorasManos.splice(${i},1);lydRenderChipsManos()">✕</button></span>`).join('');
+}
+let lydNombresSugeridos=JSON.parse(localStorage.getItem('lyd_manos_nombres')||'[]');
+function lydRenderSugeridos(){document.getElementById('manos-sugeridos').innerHTML=lydNombresSugeridos.map(n=>`<option value="${n}">`).join('');}
+function lydGuardarManos(){
+  const nombre=v('manos-nombre');
+  if(!validar([['manos-nombre','Nombre del manipulador'],{ok:lydHorasManos.length>0,label:'Al menos una hora de lavado'}],'manos-fecha','lydGuardarManos'))return;
+  if(!lydNombresSugeridos.includes(nombre)){lydNombresSugeridos.push(nombre);localStorage.setItem('lyd_manos_nombres',JSON.stringify(lydNombresSugeridos));lydRenderSugeridos();}
+  const firma=lydSigReady.sigManos?document.getElementById('sigManos').toDataURL('image/png'):'';
+  guardar('Lavado de Manos',{
+    area:lydHorasManos.length+' lavados',responsable:nombre,horas:lydHorasManos,firma
+  },'',v('manos-fecha'));
+  lydHorasManos=[];lydRenderChipsManos();
+  document.getElementById('manos-nombre').value='';
+  lydClearSig('sigManos','sigManosEmpty');
+  lydRenderHoyTabla('manos-log-body','Lavado de Manos',r=>`<tr>
+    <td>${r.responsable}</td><td>${r.datos.horas.length}</td>
+    <td>${r.datos.horas[0]||'—'}</td><td>${r.datos.horas[r.datos.horas.length-1]||'—'}</td>
+    <td>${r.datos.firma?'✍️ Firmado':'—'}</td></tr>`);
+}
+
+// ── 6. MATERIAS PRIMAS Y EQUIPOS (PLD-F05) ──
+const LYD_CATS_MPEQ={
+  'Materias Primas':['Empaque','Fruver','Leche','Secos','Dulces'],
+  'Equipos':['Estufa 1','Estufa 2','Estufa 3','Estufa 4','Refrigerador 1','Refrigerador 2','Refrigerador 3','Congelador 1','Lavadero de canastas','Báscula proveedores','Gramera 1','Gramera 2','Procesador','Horno','Microondas','Mojadora','Batidora'],
+  'Utensilios / Superficies':['Estibas','Cuchillos','Tablas','Tarros','Canastillas','Poceta','Elementos de L&D (escobas, cepillos)','Mesas','Ollas','Mecedores'],
+  'Áreas (Infraestructura)':['Piso, paredes, techo','Zona de recepción de materia prima','Zona de almacenamiento de materia prima','Zona de producción caliente y empaque','Zona de producción fría','Zona de almacenamiento de producto terminado','Zona de reposo','Sifones y desagües','Zona exterior','Filtro sanitario de ingreso','Zona de tanques de agua','Oficinas','Área de lavado de canastas'],
+};
+function lydRenderMpeq(){
+  const wrap=document.getElementById('mpeq-accordions');
+  wrap.innerHTML=Object.entries(LYD_CATS_MPEQ).map(([cat,items],ci)=>`
+    <div class="accordion" id="mpeq-acc-${ci}">
+      <div class="acc-head" onclick="lydToggleAcc(${ci})">
+        <span>${cat}</span>
+        <span style="display:flex;align-items:center;gap:8px"><span class="cnt" id="mpeq-cnt-${ci}">0/${items.length}</span><span class="acc-chevron">▾</span></span>
+      </div>
+      <div class="acc-body" id="mpeq-body-${ci}">
+        ${items.map((it,ii)=>`
+          <div class="item-row">
+            <span class="item-name">${it}</span>
+            <input type="text" id="mpeq-resp-${ci}-${ii}" placeholder="Resp.">
+            <input type="checkbox" id="mpeq-chk-${ci}-${ii}" onchange="lydMarcarMpeq(${ci},${ii},this)">
+            <span class="stamp" id="mpeq-stamp-${ci}-${ii}"></span>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function lydToggleAcc(ci){
+  document.getElementById('mpeq-acc-'+ci).classList.toggle('open');
+  document.getElementById('mpeq-body-'+ci).classList.toggle('show');
+}
+function lydMarcarMpeq(ci,ii,el){
+  document.getElementById('mpeq-stamp-'+ci+'-'+ii).textContent=el.checked?new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}):'';
+  const body=el.closest('.acc-body'),total=body.querySelectorAll('input[type=checkbox]').length,marcados=body.querySelectorAll('input[type=checkbox]:checked').length;
+  document.getElementById('mpeq-cnt-'+ci).textContent=marcados+'/'+total;
+}
+function lydGuardarMpeq(){
+  const verifPor=v('mpeq-verifpor');
+  const specM=[['mpeq-verifpor','Verificado por'],['mpeq-verifhora','Hora de verificación'],['mpeq-deter','Detergente usado'],['mpeq-desinf','Desinfectante usado']];
+  Object.entries(LYD_CATS_MPEQ).forEach(([cat,items],ci)=>items.forEach((it,ii)=>{
+    if(document.getElementById('mpeq-chk-'+ci+'-'+ii).checked&&!v('mpeq-resp-'+ci+'-'+ii).trim())specM.push({ok:false,label:'Responsable de "'+it+'"',el:'mpeq-resp-'+ci+'-'+ii});
+  }));
+  if(!validar(specM,null,'lydGuardarMpeq'))return;
+  const categorias={};let totalItems=0,totalMarcados=0;
+  Object.entries(LYD_CATS_MPEQ).forEach(([cat,items],ci)=>{
+    categorias[cat]=items.map((it,ii)=>{
+      const marcado=document.getElementById('mpeq-chk-'+ci+'-'+ii).checked;
+      totalItems++;if(marcado)totalMarcados++;
+      return{item:it,responsable:v('mpeq-resp-'+ci+'-'+ii),marcado,hora:document.getElementById('mpeq-stamp-'+ci+'-'+ii).textContent};
+    });
+  });
+  guardar('Limpieza de Materias Primas y Equipos',{
+    area:'Materias primas y equipos',responsable:verifPor,
+    insumos:{detergente:v('mpeq-deter'),desinfectante:v('mpeq-desinf'),aspersion:v('mpeq-asper')},
+    categorias,verificadoPor:verifPor,horaVerificacion:v('mpeq-verifhora')
+  },'',null,totalMarcados<totalItems?'Incompleto':'Conforme');
+  document.querySelectorAll('#mpeq-accordions input[type=checkbox]').forEach(c=>c.checked=false);
+  document.querySelectorAll('#mpeq-accordions input[type=text]').forEach(t=>t.value='');
+  document.querySelectorAll('#mpeq-accordions .stamp').forEach(s=>s.textContent='');
+  document.querySelectorAll('#mpeq-accordions .cnt').forEach((c,i)=>{const total=Object.values(LYD_CATS_MPEQ)[i].length;c.textContent='0/'+total;});
+  ['mpeq-deter','mpeq-desinf','mpeq-asper','mpeq-verifpor','mpeq-verifhora'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ── 7. LIMPIEZA PROFUNDA (PLD-F06) ──
+let lydResponsables=['',''];
+function lydRenderResp(){
+  document.getElementById('lp-resp-list').innerHTML=lydResponsables.map((r,i)=>`
+    <div class="resp-block">
+      <button class="rm" onclick="lydResponsables.splice(${i},1);lydRenderResp()">✕</button>
+      <div class="form-grid" style="margin-bottom:0">
+        <div class="field"><label>Nombre</label><input type="text" id="lp-resp-${i}" value="${r}" placeholder="Nombre completo"></div>
+      </div>
+    </div>`).join('');
+}
+function lydAgregarResponsable(){lydResponsables.push('');lydRenderResp();}
+function lydGuardarProfunda(){
+  const jefeNombre=v('lp-jefatura-nombre');
+  if(!validar([['lp-jefatura-nombre','Responsable de jefatura'],['lp-duracion','Duración (horas)',0.25,24],
+    {ok:lydResponsables.some((_,i)=>v('lp-resp-'+i).trim()),label:'Al menos un responsable de la limpieza'},
+    {ok:[0,1,2,3].some(i=>document.getElementById('lp-chk-'+i).checked),label:'Al menos una actividad realizada'}],'lp-fecha','lydGuardarProfunda'))return;
+  const actividades=[0,1,2,3].map(i=>({
+    item:['Superficies','Equipos','Utensilios y herramientas','Dotación y BPM del personal'][i],
+    realizada:document.getElementById('lp-chk-'+i).checked,
+    obs:v('lp-obs-'+i)
+  }));
+  const responsables=lydResponsables.map((_,i)=>v('lp-resp-'+i)).filter(n=>n);
+  const fecha=v('lp-fecha')||hoyLocal();
+  const firmaJefatura=lydSigReady.sigJefatura?document.getElementById('sigJefatura').toDataURL('image/png'):'';
+  guardar('Limpieza Profunda',{
+    area:'Limpieza profunda',responsable:jefeNombre,duracionHoras:v('lp-duracion'),
+    actividades,responsables,jefatura:{nombre:jefeNombre,firma:firmaJefatura}
+  },'',fecha);
+  // Integración con el Cronograma: marca el día automáticamente
+  lydEjecutados[`p_${fecha}`]=true;lydPersistCrono();lydRenderCrono();
+  toast('✓ Acta guardada y marcada en el cronograma');
+  document.querySelectorAll('.acta-check textarea').forEach(t=>t.value='');
+  document.getElementById('lp-duracion').value='';
+  document.getElementById('lp-jefatura-nombre').value='';
+  lydResponsables=['',''];lydRenderResp();
+  lydClearSig('sigJefatura','sigJefaturaEmpty');
+}
+
+// ── FIRMA DIGITAL (canvas) ──
+let lydSigReady={};
+function lydAttachSig(canvasId){
+  const c=document.getElementById(canvasId);if(!c)return;
+  const ctx=c.getContext('2d');
+  function pos(e){const r=c.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;return[x,y];}
+  let drawing=false;
+  function start(e){drawing=true;const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);const emp=document.getElementById(canvasId+'Empty');if(emp)emp.style.display='none';e.preventDefault();}
+  function move(e){if(!drawing)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();e.preventDefault();}
+  function end(){drawing=false;}
+  c.addEventListener('mousedown',start);c.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',end);
+}
+function lydResizeSig(canvasId){
+  if(lydSigReady[canvasId])return;
+  const c=document.getElementById(canvasId);if(!c)return;
+  const r=c.getBoundingClientRect();if(!r.width)return;
+  const ctx=c.getContext('2d');
+  c.width=r.width*2;c.height=r.height*2;
+  ctx.scale(2,2);ctx.strokeStyle='#0E7C86';ctx.lineWidth=2;ctx.lineCap='round';
+  lydSigReady[canvasId]=true;
+}
+function lydClearSig(canvasId,emptyId){
+  const c=document.getElementById(canvasId);if(!lydSigReady[canvasId])return;
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+  const emp=document.getElementById(emptyId);if(emp)emp.style.display='flex';
+}
+
+// ── TABLA "HOY" GENÉRICA (para Preparación y Lavado de Manos) ──
+function lydRenderHoyTabla(tbodyId,programa,rowFn){
+  const hoy=hoyLocal();
+  const regs=registrosLocales.filter(r=>r.programa===programa&&r.fecha===hoy);
+  const body=document.getElementById(tbodyId);
+  if(!regs.length){body.innerHTML=`<tr><td colspan="5" class="hist-empty">Sin registros hoy todavía.</td></tr>`;return;}
+  body.innerHTML=regs.map(rowFn).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// MÓDULO AMPLIADO: MANEJO DE RESIDUOS — Recolección (PMIR-F01) + Verificación
+// ══════════════════════════════════════════════════════════════
+const RES_TABS=[{id:'recol',label:'📋 Recolección de Residuos'},{id:'verif',label:'✅ Verificación del Área'}];
+function resInitSubnav(){
+  document.getElementById('res-subnav').innerHTML=RES_TABS.map((t,i)=>
+    `<button class="pill${i===0?' active':''}" onclick="resShowSub('${t.id}',this)">${t.label}</button>`).join('');
+}
+function resShowSub(id,btn){
+  document.querySelectorAll('#s-residuos .lyd-sub').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#res-subnav .pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('res-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+const RES_REF={
+  'Orgánicos':{color:'🟢 Caneca verde',destino:'Compostaje / gestor de residuos orgánicos',unidad:'kg'},
+  'Reciclables':{color:'🔵 Caneca azul',destino:'Reciclador de oficio',unidad:'kg'},
+  'No aprovechables':{color:'⚪ Caneca gris',destino:'Recolección municipal',unidad:'kg'},
+  'Peligrosos':{color:'🔴 Caneca roja',destino:'Gestor INVIMA autorizado',unidad:'kg'},
+  'Aguas residuales':{color:'🏭 Tanque industrial',destino:'PTAR / alcantarillado',unidad:'L'},
+  'Residuos de barrido':{color:'⚪ Caneca gris',destino:'Recolección municipal',unidad:'kg'},
+  'Otro':{color:'📦 Verificar clasificación',destino:'Según ficha de manejo',unidad:'kg'},
+};
+function resActualizarRef(){
+  const tipo=v('rc-tipo'),r=RES_REF[tipo];
+  document.getElementById('rc-ref').innerHTML=`${r.color} · Destino: ${r.destino}`;
+  document.getElementById('rc-unidad').value=r.unidad;
+}
+function resGuardarRecoleccion(){
+  const tipo=v('rc-tipo'),cant=parseFloat(v('rc-cant'))||0,unidad=v('rc-unidad'),resp=v('rc-resp');
+  if(!validar([['rc-tipo','Tipo de residuo'],['rc-cant','Cantidad recolectada',0.01,100000],['rc-unidad','Unidad'],['rc-resp','Responsable']],'rc-fecha','resGuardarRecoleccion'))return;
+  const ref=RES_REF[tipo];
+  guardar('Recolección de Residuos Sólidos y Líquidos',{
+    area:tipo,responsable:resp,tipo,cantidad:cant,unidad,refCaneca:ref.color,refDestino:ref.destino
+  },v('rc-obs'),v('rc-fecha'));
+  document.getElementById('rc-cant').value='';
+  document.getElementById('rc-resp').value='';
+  document.getElementById('rc-obs').value='';
+  resRenderHoy();
+}
+function resRenderHoy(){
+  const hoy=hoyLocal();
+  const regs=registrosLocales.filter(r=>r.programa==='Recolección de Residuos Sólidos y Líquidos'&&r.fecha===hoy);
+  const body=document.getElementById('rc-body');
+  if(!regs.length){
+    body.innerHTML='<tr><td colspan="4" class="hist-empty">Sin recolecciones hoy todavía.</td></tr>';
+    document.getElementById('rc-kpi-total').textContent='0';document.getElementById('rc-kpi-kg').textContent='0';
+    document.getElementById('rc-kpi-l').textContent='0';document.getElementById('rc-kpi-top').textContent='—';
+    return;
+  }
+  body.innerHTML=regs.map(r=>`<tr>
+    <td>${new Date(r.created_at||Date.now()).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}</td>
+    <td>${r.datos.tipo}</td><td>${r.datos.cantidad} ${r.datos.unidad}</td><td>${r.responsable}</td></tr>`).join('');
+  const kg=regs.filter(r=>r.datos.unidad==='kg').reduce((s,r)=>s+r.datos.cantidad,0);
+  const l=regs.filter(r=>r.datos.unidad==='L').reduce((s,r)=>s+r.datos.cantidad,0);
+  const porTipo={};regs.forEach(r=>porTipo[r.datos.tipo]=(porTipo[r.datos.tipo]||0)+r.datos.cantidad);
+  const top=Object.entries(porTipo).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('rc-kpi-total').textContent=regs.length;
+  document.getElementById('rc-kpi-kg').textContent=kg.toFixed(1);
+  document.getElementById('rc-kpi-l').textContent=l.toFixed(1);
+  document.getElementById('rc-kpi-top').textContent=top?top[0]:'—';
+}
+
+// ══════════════════════════════════════════════════════════════
+// MÓDULO AMPLIADO: CONTROL DE PLAGAS — Avistamientos, Cronograma, Dispositivos, Visita MIP
+// ══════════════════════════════════════════════════════════════
+const PLG_TABS=[
+  {id:'avist',label:'🐭 Avistamientos'},{id:'crono',label:'📅 Cronograma'},
+  {id:'disp',label:'💧 Aplicación de Producto'},{id:'visita',label:'📝 Visita del Proveedor MIP'}
+];
+function plgInitSubnav(){
+  document.getElementById('plg-subnav').innerHTML=PLG_TABS.map((t,i)=>
+    `<button class="pill${i===0?' active':''}" onclick="plgShowSub('${t.id}',this)">${t.label}</button>`).join('');
+}
+function plgShowSub(id,btn){
+  document.querySelectorAll('#s-plagas .lyd-sub').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#plg-subnav .pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('plg-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='disp')lydResizeSig('sigDisp');
+}
+
+// ── 1. AVISTAMIENTOS (PPLA-F03) ──
+function plgGuardarAvistamiento(){
+  const area=v('av-area');
+  if(!validar([['av-area','Área del avistamiento'],['av-tipo','Tipo de plaga'],['av-hora','Hora']],'av-fecha','plgGuardarAvistamiento'))return;
+  guardar('Avistamiento de Plagas',{area,tipo:v('av-tipo'),hora:v('av-hora')},v('av-obs'),v('av-fecha'));
+  document.getElementById('av-area').value='';
+  document.getElementById('av-obs').value='';
+  plgRenderAvistamientos();
+}
+function plgRenderAvistamientos(){
+  const hoyMes=hoyLocal().slice(0,7);
+  const regs=registrosLocales.filter(r=>r.programa==='Avistamiento de Plagas'&&r.fecha?.startsWith(hoyMes));
+  const body=document.getElementById('av-body');
+  const alertaDiv=document.getElementById('av-alerta');
+  if(!regs.length){
+    body.innerHTML='<tr><td colspan="4" class="hist-empty">Sin avistamientos aún.</td></tr>';
+    document.getElementById('av-kpi-total').textContent='0';
+    document.getElementById('av-kpi-tipo').textContent='—';
+    document.getElementById('av-kpi-zona').textContent='—';
+    alertaDiv.innerHTML='';
+    return;
+  }
+  body.innerHTML=regs.map(r=>`<tr><td>${r.fecha}</td><td>${r.datos.tipo}</td><td>${r.area}</td><td>${r.datos.hora||'—'}</td></tr>`).join('');
+  const porTipo={},porZona={};
+  regs.forEach(r=>{porTipo[r.datos.tipo]=(porTipo[r.datos.tipo]||0)+1;porZona[r.area]=(porZona[r.area]||0)+1;});
+  const topTipo=Object.entries(porTipo).sort((a,b)=>b[1]-a[1])[0];
+  const topZona=Object.entries(porZona).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('av-kpi-total').textContent=regs.length;
+  document.getElementById('av-kpi-tipo').textContent=topTipo?topTipo[0]:'—';
+  document.getElementById('av-kpi-zona').textContent=topZona?topZona[0]:'—';
+  const tendencias=Object.entries(porTipo).filter(([,c])=>c>=2);
+  alertaDiv.innerHTML=tendencias.length?
+    `<div class="alerta alerta-warn">⚠️ <strong>Tendencia detectada:</strong> ${tendencias.map(t=>`${t[0]} (${t[1]}×)`).join(', ')} se ha repetido este mes. Considera escalar a fumigación correctiva con el proveedor MIP.</div>`:'';
+}
+
+// ── 2. CRONOGRAMA (PPLA-F01) ──
+const PLG_ACT_DEFAULT=[
+  {n:'Fumigación / Control químico',f:'Trimestral'},
+  {n:'Revisión de trampas',f:'Mensual'},
+  {n:'Diagnóstico de focos (proveedor)',f:'Anual'},
+];
+let plgActividades=JSON.parse(localStorage.getItem('plg_crono_actividades')||'null')||JSON.parse(JSON.stringify(PLG_ACT_DEFAULT));
+let plgEjecutados=JSON.parse(localStorage.getItem('plg_crono_ejecutados')||'{}');
+let plgCronoMes=new Date().getMonth(), plgCronoAnio=new Date().getFullYear();
+function plgPersistCrono(){
+  localStorage.setItem('plg_crono_actividades',JSON.stringify(plgActividades));
+  localStorage.setItem('plg_crono_ejecutados',JSON.stringify(plgEjecutados));
+}
+function plgEsProgramado(freq,dia,mes){
+  if(freq==='Mensual')return dia===1;
+  if(freq==='Trimestral')return dia===1&&(mes%3===0);
+  if(freq==='Semestral')return dia===1&&(mes%6===0);
+  if(freq==='Anual')return dia===1&&mes===0;
+  return false;
+}
+function plgRenderCrono(){
+  const dias=new Date(plgCronoAnio,plgCronoMes+1,0).getDate();
+  const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('plg-crono-mes-label').textContent=meses[plgCronoMes]+' '+plgCronoAnio;
+  let head='<tr><th class="actname">Actividad</th>';
+  for(let d=1;d<=dias;d++)head+=`<th>${d}</th>`;
+  head+='</tr>';
+  let rows='';
+  plgActividades.forEach((a,i)=>{
+    rows+=`<tr><td class="actname">${a.n}<span class="freq-tag">${a.f}</span></td>`;
+    for(let d=1;d<=dias;d++){
+      const prog=plgEsProgramado(a.f,d,plgCronoMes);
+      const dateStr=`${plgCronoAnio}-${lydPad(plgCronoMes+1)}-${lydPad(d)}`;
+      const key=`${i}_${dateStr}`;
+      const done=plgEjecutados[key];
+      rows+=`<td><div class="daycell ${prog?(done?'done':'prog'):'off'}" ${prog?`onclick="plgToggleDia('${key}')"`:''}>${done?'✓':''}</div></td>`;
+    }
+    rows+='</tr>';
+  });
+  document.getElementById('plg-crono-table').innerHTML='<thead>'+head+'</thead><tbody>'+rows+'</tbody>';
+}
+function plgToggleDia(key){plgEjecutados[key]=!plgEjecutados[key];plgPersistCrono();plgRenderCrono();}
+function plgCambiarMes(delta){
+  plgCronoMes+=delta;
+  if(plgCronoMes<0){plgCronoMes=11;plgCronoAnio--;}
+  if(plgCronoMes>11){plgCronoMes=0;plgCronoAnio++;}
+  plgRenderCrono();
+}
+function plgMarcarCrono(idx,fecha){
+  const dateStr=fecha||hoyLocal();
+  plgEjecutados[`${idx}_${dateStr}`]=true;plgPersistCrono();plgRenderCrono();
+}
+
+// ── 3. APLICACIÓN DE PRODUCTO / DISPOSITIVOS (PPLA-F02) ──
+function plgGuardarDispositivo(){
+  const lugar=v('di-lugar'),resp=v('di-resp'),estado=v('di-estado'),producto=v('di-producto');
+  if(!validar([['di-lugar','Lugar / dispositivo'],['di-resp','Responsable'],['di-estado','Estado del dispositivo'],['di-producto','Producto aplicado']],'di-fecha','plgGuardarDispositivo'))return;
+  const firma=lydSigReady.sigDisp?document.getElementById('sigDisp').toDataURL('image/png'):'';
+  const estadoTxt=estado==='Bueno'?'Conforme':(estado==='Dañado'?'No conforme':'Requiere mantenimiento');
+  guardar('Aplicación de Producto y Dispositivos',{
+    area:lugar,responsable:resp,producto,lugar,estado,firma
+  },'',v('di-fecha'),estadoTxt);
+  // Integración con el Cronograma
+  plgMarcarCrono(producto==='Fumigación con nebulizador'?0:1,v('di-fecha'));
+  document.getElementById('di-lugar').value='';
+  document.getElementById('di-resp').value='';
+  lydClearSig('sigDisp','sigDispEmpty');
+  lydRenderHoyTabla('di-body','Aplicación de Producto y Dispositivos',r=>{
+    const cls=r.datos.estado==='Bueno'?'b-ok':(r.datos.estado==='Dañado'?'b-bad':'b-warn');
+    const ico=r.datos.estado==='Bueno'?'✅':(r.datos.estado==='Dañado'?'❌':'⚠️');
+    return `<tr><td>${new Date(r.created_at||Date.now()).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}</td>
+      <td>${r.datos.producto}</td><td>${r.datos.lugar}</td><td><span class="badge ${cls}">${ico} ${r.datos.estado}</span></td></tr>`;
+  });
+}
+
+// ── 4. VISITA DEL PROVEEDOR MIP ──
+const PLG_VISITA_IDX={'Inspección / monitoreo':1,'Fumigación preventiva':0,'Tratamiento correctivo':0,'Desratización':0,'Desinsectación':0,'Diagnóstico anual de focos':2};
+function plgGuardarVisita(){
+  const resp=v('vp-resp'),tipo=v('vp-tipo');
+  if(!validar([['vp-resp','Inspector o empresa'],['vp-tipo','Tipo de visita'],['vp-cert','N.° de certificado o informe del proveedor']],'vp-fecha','plgGuardarVisita'))return;
+  guardar('Visita del Proveedor MIP',{area:tipo,responsable:resp,certificado:v('vp-cert'),tipo},v('vp-obs'),v('vp-fecha'));
+  if(PLG_VISITA_IDX[tipo]!==undefined){
+    plgMarcarCrono(PLG_VISITA_IDX[tipo],v('vp-fecha'));
+    toast('✓ Visita guardada y marcada en el cronograma');
+  }
+  document.getElementById('vp-resp').value='';
+  document.getElementById('vp-cert').value='';
+  document.getElementById('vp-obs').value='';
+}
+
+// ══════════════════════════════════════════════════════════════
+// MÓDULO AMPLIADO: CONTROL DE AGUA — Cloro y pH, Limpieza de Tanques, Análisis
+// ══════════════════════════════════════════════════════════════
+const AGUA_TABS=[{id:'cloro',label:'🧪 Cloro y pH'},{id:'tanques',label:'🧽 Limpieza de Tanques'},{id:'analisis',label:'🔬 Análisis y Verificación'}];
+function aguaInitSubnav(){
+  document.getElementById('agua-subnav').innerHTML=AGUA_TABS.map((t,i)=>
+    `<button class="pill${i===0?' active':''}" onclick="aguaShowSub('${t.id}',this)">${t.label}</button>`).join('');
+}
+function aguaShowSub(id,btn){
+  document.querySelectorAll('#s-agua .lyd-sub').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#agua-subnav .pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById('agua-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── 1. CLORO Y PH (PAP-F01) ──
+function aguaEvaluarClorPh(){
+  const cloro=parseFloat(v('cl-cloro')),ph=parseFloat(v('cl-ph')),div=document.getElementById('cl-estado');
+  if(isNaN(cloro)&&isNaN(ph)){div.innerHTML='';return;}
+  const cloroOk=isNaN(cloro)||(cloro>=SEDE.cloro.min&&cloro<=SEDE.cloro.max),phOk=isNaN(ph)||(ph>=6.5&&ph<=9);
+  div.innerHTML=(cloroOk&&phOk)
+    ?'<div class="alerta alerta-ok">✅ Dentro de rango — cloro y pH conformes.</div>'
+    :`<div class="alerta alerta-warn">⚠️ Fuera de rango: ${!cloroOk?'cloro residual ':''}${!phOk?'pH':''} — revisa dosificación y vuelve a medir.</div>`;
+}
+function aguaGuardarCloro(){
+  const cloro=parseFloat(v('cl-cloro')),ph=parseFloat(v('cl-ph')),sitio=v('cl-sitio'),resp=v('cl-resp');
+  if(!validar([['cl-sitio','Punto de muestreo'],['cl-resp','Responsable'],['cl-hora','Hora'],['cl-cloro','Cloro residual (mg/L)',0,10],['cl-ph','pH',0,14]],'cl-fecha','aguaGuardarCloro'))return;
+  const conforme=cloro>=SEDE.cloro.min&&cloro<=SEDE.cloro.max&&ph>=6.5&&ph<=9;
+  guardar('Registro de Cloro y pH',{area:sitio,responsable:resp,sitio,hora:v('cl-hora'),cloro,ph},'',v('cl-fecha'),conforme?'Conforme':'No conforme');
+  document.getElementById('cl-cloro').value='';document.getElementById('cl-ph').value='';document.getElementById('cl-estado').innerHTML='';
+  aguaRenderLecturas();
+}
+function aguaRenderLecturas(){
+  const hoy=hoyLocal();
+  const regs=registrosLocales.filter(r=>r.programa==='Registro de Cloro y pH'&&r.fecha===hoy);
+  const body=document.getElementById('cl-body');
+  if(!regs.length){
+    body.innerHTML='<tr><td colspan="5" class="hist-empty">Sin lecturas hoy todavía.</td></tr>';
+    document.getElementById('cl-kpi-total').textContent='0';
+    document.getElementById('cl-kpi-cloro').textContent='—';
+    document.getElementById('cl-kpi-ph').textContent='—';
+    return;
+  }
+  body.innerHTML=regs.map(r=>`<tr>
+    <td>${r.datos.hora||'—'}</td><td>${r.datos.sitio}</td><td>${r.datos.cloro}</td><td>${r.datos.ph}</td>
+    <td><span class="badge ${r.estado==='Conforme'?'b-ok':'b-warn'}">${r.estado}</span></td></tr>`).join('');
+  document.getElementById('cl-kpi-total').textContent=regs.length;
+  document.getElementById('cl-kpi-cloro').textContent=(regs.reduce((s,r)=>s+r.datos.cloro,0)/regs.length).toFixed(2);
+  document.getElementById('cl-kpi-ph').textContent=(regs.reduce((s,r)=>s+r.datos.ph,0)/regs.length).toFixed(2);
+}
+
+// ── 2. LIMPIEZA DE TANQUES (PAP-F02) ──
+let aguaUltimaLimpieza=JSON.parse(localStorage.getItem('agua_ultima_limpieza')||'{}');
+function aguaRenderTanques(){
+  const umbral=parseInt(v('tq-umbral'))||180;
+  localStorage.setItem('agua_umbral_tanque',umbral);
+  const tanques=['Tanque de almacenamiento principal','Tanque elevado'];
+  const wrap=document.getElementById('tanques-list');
+  wrap.innerHTML=tanques.map(t=>{
+    const fecha=aguaUltimaLimpieza[t];
+    if(!fecha)return `<div class="tanque-card"><div><div class="nom">${t}</div><div class="dias">Sin registros previos</div></div><span class="badge b-warn">⏰ Sin dato</span></div>`;
+    const dias=Math.floor((Date.now()-new Date(fecha))/(1000*60*60*24));
+    const vencido=dias>umbral;
+    return `<div class="tanque-card" style="${vencido?'border-color:#FAC775;background:#FFFBF2':''}">
+      <div><div class="nom">${t}</div><div class="dias">Última limpieza: ${fecha} · ${dias} días</div></div>
+      <span class="badge ${vencido?'b-warn':'b-ok'}">${vencido?'⚠️ Vencido':'✅ Al día'}</span></div>`;
+  }).join('');
+}
+function aguaGuardarTanque(){
+  const lugar=v('tq-lugar'),resp=v('tq-resp');
+  if(!validar([['tq-lugar','Tanque'],['tq-resp','Responsable'],['tq-producto','Producto usado'],['tq-hora','Hora de L&D']],'tq-fecha','aguaGuardarTanque'))return;
+  const fecha=v('tq-fecha');
+  guardar('Limpieza de Tanques de Agua',{area:lugar,responsable:resp,producto:v('tq-producto'),lugar,hora:v('tq-hora')},'',fecha);
+  aguaUltimaLimpieza[lugar]=fecha;
+  localStorage.setItem('agua_ultima_limpieza',JSON.stringify(aguaUltimaLimpieza));
+  aguaRenderTanques();
+  toast('✓ Limpieza guardada — contador reiniciado para '+lugar);
+  document.getElementById('tq-resp').value='';document.getElementById('tq-producto').value='';
+}
+
+// ══════════════════════════════════════════════════════════════
+// NUEVO EN VALLE: Lavado de canastas · Hoja de vida de equipos · Padrón de personal
+// ══════════════════════════════════════════════════════════════
+function lydIrCanastas(){
+  const pills=document.querySelectorAll('#lyd-subnav .pill');
+  lydShowSub('canastas',pills[pills.length-1]);
+}
+function lydGuardarCanastas(){
+  const spec=[['lc-turno','Turno'],['lc-resp','Responsable'],['lc-cant','Cantidad de canastas lavadas',1,10000],
+    ['lc-desinfectante','Desinfectante'],['lc-ppm','Concentración (ppm)',1,5000],['lc-tiempo','Tiempo de contacto (min)',1,240],
+    {chk:'chk-canastas',label:'Al menos un paso realizado'}];
+  if(!validar(spec,'lc-fecha','lydGuardarCanastas'))return;
+  const med=parseFloat(v('lc-ppm'));
+  const conforme=ppmConforme(v('lc-desinfectante'),'Utensilios',med);
+  guardar('Lavado de Canastas',{
+    area:'Lavado de canastas',responsable:v('lc-resp'),turno:v('lc-turno'),cantidad:v('lc-cant'),
+    desinfectante:v('lc-desinfectante'),ppm:v('lc-ppm'),tiempo:v('lc-tiempo'),pasos:leerChecklist('chk-canastas')
+  },v('lc-obs'),v('lc-fecha'),conforme?'Conforme':'No conforme');
+  ['lc-resp','lc-cant','lc-ppm','lc-tiempo','lc-obs'].forEach(id=>{document.getElementById(id).value='';});
+  document.querySelectorAll('#chk-canastas .chk').forEach(c=>{c.classList.remove('checked');c.querySelector('input').checked=false;});
+}
+
+// Eventos guardados (base + cola local) de un programa
+async function cargarEventos(programa){
+  let out=[];
+  if(sb){try{const{data}=await sb.from('registros').select('fecha,datos,created_at').eq('programa',programa).order('created_at',{ascending:false}).limit(1000);if(data)out=data;}catch(e){}}
+  leerCola().filter(r=>r.programa===programa).forEach(r=>out.push({fecha:r.fecha,datos:r.datos,created_at:new Date().toISOString()}));
+  return out;
+}
+function estadoVence(f){
+  if(!f)return['Sin registro','b-warn'];
+  const d=diasEntre(f,hoyLocal());
+  if(d<0)return['Vencido hace '+(-d)+' d','b-bad'];
+  if(d<=SEDE.diasAlerta)return['Vence en '+d+' d','b-warn'];
+  return['Al día','b-ok'];
+}
+
+// ── HOJA DE VIDA DE EQUIPOS ──
+async function eqRender(){
+  const sel=document.getElementById('eq-equipo');
+  if(sel&&sel.options.length<2)sel.innerHTML='<option value="">Selecciona…</option>'+EQUIPOS_LISTA.map(e=>'<option>'+esc(e.n)+'</option>').join('');
+  const ev=await cargarEventos('Equipos: Hoja de vida');
+  document.getElementById('eq-body').innerHTML=EQUIPOS_LISTA.map(e=>{
+    const mine=ev.filter(x=>x.datos&&x.datos.equipo===e.n).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    const prev=mine.find(x=>x.datos.tipoEvento==='Mantenimiento preventivo');
+    const cal=mine.find(x=>x.datos.tipoEvento==='Calibración');
+    const m=estadoVence(prev&&prev.datos.proxima);
+    const c=e.mide?estadoVence(cal&&cal.datos.proxima):['No aplica','b-warn'];
+    return'<tr><td>'+esc(e.n)+'</td><td><span class="badge '+m[1]+'">'+m[0]+'</span></td><td><span class="badge '+c[1]+'">'+c[0]+'</span></td><td>'+(mine[0]?esc(mine[0].fecha):'—')+'</td></tr>';
+  }).join('');
+}
+function eqCambioTipo(){
+  const t=v('eq-tipo');
+  document.getElementById('eq-f-marca').style.display=t==='Alta en servicio'?'flex':'none';
+  document.getElementById('eq-f-prox').style.display=(t==='Mantenimiento preventivo'||t==='Calibración')?'flex':'none';
+  document.getElementById('eq-f-cal').style.display=t==='Calibración'?'grid':'none';
+}
+function eqGuardar(){
+  const t=v('eq-tipo');
+  const spec=[['eq-equipo','Equipo'],['eq-tipo','Tipo de evento'],['eq-resp','Quién lo realizó (persona o proveedor)']];
+  if(t==='Alta en servicio')spec.push(['eq-marca','Marca / modelo / serie']);
+  else spec.push(['eq-desc','Descripción del trabajo realizado']);
+  if(t==='Mantenimiento preventivo'||t==='Calibración')spec.push(['eq-prox','Fecha del próximo evento']);
+  if(t==='Calibración')spec.push(['eq-cert','N.° de certificado'],['eq-lab','Laboratorio o ente calibrador'],['eq-resultado','Resultado de la calibración']);
+  if(!validar(spec,'eq-fecha','eqGuardar'))return;
+  if((t==='Mantenimiento preventivo'||t==='Calibración')&&v('eq-prox')<=v('eq-fecha')){
+    validar([{ok:false,label:'La fecha del próximo evento debe ser posterior a la del evento',el:'eq-prox'}]);return;
+  }
+  const fuera=t==='Calibración'&&v('eq-resultado')!=='Dentro de lo aceptable';
+  guardar('Equipos: Hoja de vida',{
+    area:v('eq-equipo'),equipo:v('eq-equipo'),tipoEvento:t,responsable:v('eq-resp'),
+    marca:v('eq-marca'),descripcion:v('eq-desc'),proxima:v('eq-prox'),certificado:v('eq-cert'),
+    laboratorio:v('eq-lab'),resultado:v('eq-resultado')
+  },v('eq-desc'),v('eq-fecha'),fuera?'No conforme':'Conforme');
+  ['eq-resp','eq-marca','eq-desc','eq-prox','eq-cert','eq-lab'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('eq-resultado').value='';
+  setTimeout(eqRender,400);
+}
+
+// ── PADRÓN DE PERSONAL: certificado médico y capacitación ──
+async function ppRender(){
+  const ev=await cargarEventos('Personal: Padrón');
+  const personas={};
+  ev.forEach(x=>{
+    const n=x.datos&&x.datos.nombre;if(!n)return;
+    const k=n.trim().toLowerCase();
+    (personas[k]=personas[k]||{nombre:n.trim(),ev:[]}).ev.push(x);
+  });
+  const desde=sumarDias(hoyLocal(),-365);
+  const claves=Object.keys(personas).sort();
+  document.getElementById('pp-body').innerHTML=claves.length?claves.map(k=>{
+    const p=personas[k];
+    const cert=p.ev.filter(x=>x.datos.tipoEvento==='Certificado médico').sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+    const horas=p.ev.filter(x=>x.datos.tipoEvento==='Capacitación'&&x.fecha>=desde).reduce((s,x)=>s+(parseFloat(x.datos.horas)||0),0);
+    const c=estadoVence(cert&&cert.datos.vence);
+    const h=horas>=SEDE.horasCapacitacion?['Completa','b-ok']:['Incompleta','b-warn'];
+    return'<tr><td>'+esc(p.nombre)+'</td><td><span class="badge '+c[1]+'">'+c[0]+'</span></td><td>'+horas+' / '+SEDE.horasCapacitacion+' h <span class="badge '+h[1]+'">'+h[0]+'</span></td></tr>';
+  }).join(''):'<tr><td colspan="3" class="hist-empty">Sin personal registrado todavía.</td></tr>';
+  document.getElementById('pp-nombres').innerHTML=claves.map(k=>'<option value="'+esc(personas[k].nombre)+'">').join('');
+}
+function ppCambioTipo(){
+  const t=v('pp-tipo');
+  document.getElementById('pp-f-cert').style.display=t==='Certificado médico'?'flex':'none';
+  document.getElementById('pp-f-cap').style.display=t==='Capacitación'?'grid':'none';
+}
+function ppGuardar(){
+  const t=v('pp-tipo');
+  const spec=[['pp-nombre','Nombre completo'],['pp-tipo','Tipo de registro'],['pp-soporte','Entidad o N.° del soporte']];
+  if(t==='Certificado médico')spec.push(['pp-vence','Fecha de vencimiento del certificado']);
+  if(t==='Capacitación')spec.push(['pp-tema','Tema de la capacitación'],['pp-horas','Horas',0.5,40]);
+  if(!validar(spec,'pp-fecha','ppGuardar'))return;
+  if(t==='Certificado médico'&&v('pp-vence')<=v('pp-fecha')){
+    validar([{ok:false,label:'El vencimiento debe ser posterior a la fecha del certificado',el:'pp-vence'}]);return;
+  }
+  guardar('Personal: Padrón',{
+    area:t,nombre:v('pp-nombre').trim(),responsable:v('pp-nombre').trim(),tipoEvento:t,
+    vence:v('pp-vence'),tema:v('pp-tema'),horas:v('pp-horas'),soporte:v('pp-soporte')
+  },'',v('pp-fecha'),'Conforme');
+  ['pp-nombre','pp-vence','pp-tema','pp-horas','pp-soporte'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('pp-tipo').value='';ppCambioTipo();
+  setTimeout(ppRender,400);
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',()=>{
+  const hoy=new Date();
+  document.getElementById('fecha-display').textContent=hoy.toLocaleDateString('es-CO',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  const hs=hoyLocal();
+  ['l-fecha','pe-fecha','pr-fecha','t-fecha','pd-fecha','insp-fecha','manos-fecha','lp-fecha','rc-fecha','vr-fecha','av-fecha','di-fecha','vp-fecha','cl-fecha','tq-fecha','an-fecha','lc-fecha','eq-fecha','pp-fecha'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=hs;});
+  const pm=hoyLocal().slice(0,7)+'-01';
+  document.getElementById('f-desde').value=pm;document.getElementById('f-hasta').value=hs;
+  initSB();
+  actualizarPendientes();
+  tempRefrescar();
+  eqRender();
+  setTimeout(enviarCola,1500);
+  if(!localStorage.getItem('sb_url'))setTimeout(abrirConfig,1200);
+
+  // Módulo ampliado de Limpieza y Desinfección
+  lydInitSubnav();
+  lydActualizarRango();
+  lydRenderInsp();
+  lydRenderCrono();
+  lydRenderChipsManos();
+  lydRenderSugeridos();
+  lydRenderMpeq();
+  lydRenderResp();
+  lydAttachSig('sigManos');
+  lydAttachSig('sigJefatura');
+
+  // Módulo ampliado de Manejo de Residuos
+  resInitSubnav();
+  resActualizarRef();
+  resRenderHoy();
+
+  // Módulo ampliado de Control de Plagas
+  plgInitSubnav();
+  plgRenderAvistamientos();
+  plgRenderCrono();
+  lydAttachSig('sigDisp');
+
+  // Módulo ampliado de Control de Agua
+  aguaInitSubnav();
+  document.getElementById('tq-umbral').value=localStorage.getItem('agua_umbral_tanque')||180;
+  aguaRenderTanques();
+  aguaRenderLecturas();
+});
+</script>
+</body>
+</html>
